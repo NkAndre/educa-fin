@@ -401,51 +401,49 @@
                 <div class="page-heading">
                     <div>
                         <h1>Desafios financeiros</h1>
-                        <p>Aprenda enquanto conquista pontos!</p>
+                        <p>Pratique cenários com sua renda simulada e ganhe XP.</p>
                     </div>
+                    <span id="challengesCountPill" class="level-pill"><span>★</span> 0/3 concluídos</span>
                 </div>
 
                 <div class="challenge-banner">
                     <div>
                         <span class="eyebrow">GAMIFICAÇÃO</span>
                         <h2>Complete desafios e suba seu XP</h2>
-                        <p>Pratique decisões conscientes no dia a dia.</p>
+                        <p>Tome decisões simuladas, valide seu plano e conquiste pontos.</p>
+                    </div>
+                    <div class="learn-progress-box">
+                        <strong id="challengesXpTotal">0 XP</strong>
+                        <small>Em desafios</small>
                     </div>
                 </div>
 
-                <div class="challenge-grid">
-                    <div class="challenge-card">
-                        <div class="card-symbol"><i class="fa-solid fa-piggy-bank"></i></div>
-                        <h3>Desafio da economia</h3>
-                        <p>Imagine que você precisa economizar parte da sua renda durante um mês.</p>
-                        <div class="card-meta">
-                            <span class="xp-tag">+50 XP</span>
-                            <button type="button" class="btn btn-primary challenge-button" data-xp="50">Concluir desafio</button>
+                <div id="challengesGrid" class="challenge-grid"></div>
+
+                <!-- BANCADA INTERATIVA DO DESAFIO -->
+                <div id="challengeWorkspace" class="panel challenge-workspace hidden">
+                    <div class="lesson-reader-top">
+                        <div>
+                            <span id="challengeCategoryTag" class="eyebrow">DESAFIO</span>
+                            <h2 id="challengeTitle">Título do desafio</h2>
+                            <p id="challengeDescription" class="challenge-workspace-desc"></p>
                         </div>
+                        <button type="button" id="closeChallengeBtn" class="btn btn-secondary-outline">Fechar</button>
                     </div>
 
-                    <div class="challenge-card">
-                        <div class="card-symbol"><i class="fa-solid fa-cart-shopping"></i></div>
-                        <h3>Consumo consciente</h3>
-                        <p>Identifique uma compra que pode ser evitada e pense em alternativas.</p>
-                        <div class="card-meta">
-                            <span class="xp-tag">+30 XP</span>
-                            <button type="button" class="btn btn-primary challenge-button" data-xp="30">Concluir desafio</button>
-                        </div>
-                    </div>
+                    <div id="challengeInteractiveBody" class="challenge-interactive-body"></div>
 
-                    <div class="challenge-card">
-                        <div class="card-symbol"><i class="fa-solid fa-coins"></i></div>
-                        <h3>Planejamento financeiro</h3>
-                        <p>Monte um orçamento fictício dividindo sua renda entre necessidades e desejos.</p>
-                        <div class="card-meta">
-                            <span class="xp-tag">+40 XP</span>
-                            <button type="button" class="btn btn-primary challenge-button" data-xp="40">Concluir desafio</button>
+                    <div id="challengeSavedSummary" class="challenge-saved-box hidden"></div>
+
+                    <div class="lesson-reader-footer">
+                        <span id="challengeXpBadge" class="xp-tag">+50 XP</span>
+                        <div class="challenge-actions-row">
+                            <button type="button" id="resetChallengeBtn" class="btn btn-secondary-outline hidden">Refazer desafio</button>
+                            <button type="button" id="completeChallengeBtn" class="btn btn-primary">Concluir desafio</button>
                         </div>
                     </div>
                 </div>
             </section>
-
 
            <!-- APRENDIZADO -->
             <section id="learning" class="page">
