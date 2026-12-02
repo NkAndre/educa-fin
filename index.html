@@ -498,32 +498,78 @@
             </section>
 
 
-            <!-- PERFIL -->
+           <!-- PERFIL -->
             <section id="profile" class="page">
                 <div class="page-heading">
                     <div>
                         <h1>Meu perfil</h1>
-                        <p>Gerencie suas informações pessoais.</p>
+                        <p>Gerencie suas informações pessoais, foto, bio e segurança.</p>
                     </div>
                 </div>
 
-                <div class="panel form-panel">
-                    <div class="avatar profile-avatar" style="width: 64px; height: 64px; font-size: 24px; margin-bottom: 16px;">
-                        <i class="fa-solid fa-user"></i>
+                <div class="profile-layout">
+                    <div class="panel profile-summary-card">
+                        <div class="avatar profile-avatar profile-avatar-lg">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+
+                        <h3 id="profileDisplayName">Estudante</h3>
+                        <p id="profileDisplayRole" class="profile-role">Estudante • Foco em educação financeira</p>
+                        <p id="profileDisplayBio" class="profile-bio-preview">Sem bio adicionada ainda.</p>
+
+                        <div class="photo-actions">
+                            <label for="profilePhoto" class="btn btn-primary">
+                                <i class="fa-solid fa-camera"></i> Trocar foto
+                            </label>
+                            <input type="file" id="profilePhoto" accept="image/*" class="hidden">
+
+                            <button type="button" id="removePhotoBtn" class="btn btn-secondary-outline">
+                                <i class="fa-solid fa-trash"></i> Remover foto
+                            </button>
+                        </div>
                     </div>
 
-                    <form id="profileForm">
-                        <label for="profileName">Nome</label>
-                        <input type="text" id="profileName" placeholder="Seu nome" required>
+                    <div class="panel form-panel">
+                        <h3>Informações do perfil</h3>
 
-                        <label for="profilePhoto">Foto de perfil</label>
-                        <input type="file" id="profilePhoto" accept="image/*">
+                        <form id="profileForm">
+                            <label for="profileName">Nome</label>
+                            <input type="text" id="profileName" placeholder="Seu nome" required>
 
-                        <button type="submit" class="btn btn-primary">Salvar alterações</button>
-                    </form>
+                            <div class="two-fields">
+                                <div>
+                                    <label for="profileRole">Ocupação / Foco</label>
+                                    <input type="text" id="profileRole" placeholder="Ex: Estudante, Jovem Aprendiz...">
+                                </div>
+
+                                <div>
+                                    <label for="profileFocusGoal">Principal objetivo</label>
+                                    <select id="profileFocusGoal">
+                                        <option value="">Selecione</option>
+                                        <option value="Organizar gastos mensais">Organizar gastos mensais</option>
+                                        <option value="Criar reserva de emergência">Criar reserva de emergência</option>
+                                        <option value="Juntar dinheiro para meta">Juntar dinheiro para meta</option>
+                                        <option value="Aprender juros e investimentos">Aprender juros e investimentos</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <label for="profileBio">Bio</label>
+                            <textarea id="profileBio" rows="3" maxlength="220" placeholder="Escreva um resumo sobre você e suas metas financeiras..."></textarea>
+
+                            <label for="profilePasswordDisplay">Senha da conta</label>
+                            <div class="password-field-row">
+                                <input type="password" id="profilePasswordDisplay" readonly>
+                                <button type="button" id="togglePasswordBtn" class="btn btn-secondary-outline" aria-label="Mostrar ou ocultar senha">
+                                    <i id="togglePasswordIcon" class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Salvar alterações</button>
+                        </form>
+                    </div>
                 </div>
             </section>
-
         </main>
     </div>
 

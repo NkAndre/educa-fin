@@ -66,6 +66,22 @@ const pageTitles = {
     profile: "Meu perfil"
 };
 
+function normalizeUserData(rawUser) {
+    if (!rawUser) return null;
+    return {
+        expenses: [],
+        goals: [],
+        xp: 0,
+        completedChallenges: [],
+        completedLessons: [],
+        photo: null,
+        bio: "",
+        role: "Estudante",
+        focusGoal: "",
+        ...rawUser
+    };
+}
+
 // ==========================================
 // FUNÇÕES AUXILIARES
 // ==========================================
@@ -82,17 +98,7 @@ function getCurrentUser() {
     const sessionId = localStorage.getItem(SESSION_KEY);
     if (!sessionId) return null;
     const found = getUsers().find(user => user.id === sessionId) || null;
-    if (!found) return null;
-
-    return {
-        expenses: [],
-        goals: [],
-        xp: 0,
-        completedChallenges: [],
-        completedLessons: [],
-        photo: null,
-        ...found
-    };
+    return normalizeUserData(found);
 }
 
 function updateCurrentUser(updatedData) {
@@ -101,10 +107,10 @@ function updateCurrentUser(updatedData) {
     const index = users.findIndex(user => user.id === currentUser.id);
     if (index === -1) return;
 
-    users[index] = {
+    users[index] = normalizeUserData({
         ...users[index],
         ...updatedData
-    };
+    });
 
     saveUsers(users);
     currentUser = users[index];
@@ -206,18 +212,12 @@ registerForm.addEventListener("submit", event => {
         return;
     }
 
-    const newUser = {
+    const newUser = normalizeUserData({
         id: Date.now().toString(),
         name,
         password,
-        income: 1000,
-        expenses: [],
-        goals: [],
-        xp: 0,
-        completedChallenges: [],
-        completedLessons: [],
-        photo: null
-    };
+        income: 1000
+    });
 
     users.push(newUser);
     saveUsers(users);
@@ -246,15 +246,7 @@ loginForm.addEventListener("submit", event => {
         return;
     }
 
-    currentUser = {
-        expenses: [],
-        goals: [],
-        xp: 0,
-        completedChallenges: [],
-        completedLessons: [],
-        photo: null,
-        ...user
-    };
+    currentUser = normalizeUserData(user);
     localStorage.setItem(SESSION_KEY, user.id);
     loginForm.reset();
     enterApplication();
@@ -637,32 +629,86 @@ document.getElementById("completeLessonBtn")?.addEventListener("click", () => {
 });
 
 // ==========================================
-// PERFIL
+// PERFIL AVANÇADO
 // ==========================================
 
-function updateProfile() {
-    document.getElementById("profileName").value = currentUser.name;
+function renderAvatars() {
+    const avatars = document.querySelectorAll(".profile-avatar, .user-avatar");
+    avatars.forEach(element => {
+        if (!element) return;
+        element.replaceChildren();
 
-    const avatar = document.querySelector(".profile-avatar");
-    const headerAvatar = document.querySelector(".user-avatar");
-
-    if (currentUser.photo) {
-        [avatar, headerAvatar].forEach(element => {
-            if (!element) return;
-            element.replaceChildren();
-
+        if (currentUser?.photo) {
             const image = document.createElement("img");
             image.src = currentUser.photo;
             image.alt = "Foto de perfil";
             element.appendChild(image);
-        });
-    }
+        } else {
+            const icon = document.createElement("i");
+            icon.className = "fa-solid fa-user";
+            element.appendChild(icon);
+        }
+    });
 }
+
+function updateProfile() {
+    if (!currentUser) return;
+
+    document.getElementById("profileName").value = currentUser.name;
+    document.getElementById("profileRole").value = currentUser.role || "";
+    document.getElementById("profileFocusGoal").value = currentUser.focusGoal || "";
+    document.getElementById("profileBio").value = currentUser.bio || "";
+    document.getElementById("profilePasswordDisplay").value = currentUser.password || "";
+
+    document.getElementById("profileDisplayName").textContent = currentUser.name;
+
+    const rolePart = currentUser.role || "Estudante";
+    const goalPart = currentUser.focusGoal ? ` • ${currentUser.focusGoal}` : "";
+    document.getElementById("profileDisplayRole").textContent = `${rolePart}${goalPart}`;
+
+    document.getElementById("profileDisplayBio").textContent =
+        currentUser.bio?.trim()
+            ? currentUser.bio.trim()
+            : "Sem bio adicionada ainda.";
+
+    const removeBtn = document.getElementById("removePhotoBtn");
+    if (removeBtn) {
+        removeBtn.disabled = !currentUser.photo;
+    }
+
+    renderAvatars();
+}
+
+document.getElementById("togglePasswordBtn")?.addEventListener("click", () => {
+    const passInput = document.getElementById("profilePasswordDisplay");
+    const icon = document.getElementById("togglePasswordIcon");
+    if (!passInput || !icon) return;
+
+    const showing = passInput.type === "text";
+    passInput.type = showing ? "password" : "text";
+    icon.className = showing ? "fa-solid fa-eye" : "fa-solid fa-eye-slash";
+});
+
+document.getElementById("removePhotoBtn")?.addEventListener("click", () => {
+    if (!currentUser?.photo) {
+        showToast("Nenhuma foto de perfil definida.");
+        return;
+    }
+
+    updateCurrentUser({ photo: null });
+    document.getElementById("profilePhoto").value = "";
+    updateProfile();
+    showToast("Foto de perfil removida!");
+});
 
 document.getElementById("profileForm").addEventListener("submit", event => {
     event.preventDefault();
 
     const name = document.getElementById("profileName").value.trim();
+    const role = document.getElementById("profileRole").value.trim() || "Estudante";
+    const focusGoal = document.getElementById("profileFocusGoal").value;
+    const bio = document.getElementById("profileBio").value.trim();
+
     if (name.length < 2) {
         showToast("Informe um nome válido.");
         return;
@@ -679,9 +725,16 @@ document.getElementById("profileForm").addEventListener("submit", event => {
         return;
     }
 
-    updateCurrentUser({ name });
+    updateCurrentUser({
+        name,
+        role,
+        focusGoal,
+        bio
+    });
+
+    updateProfile();
     updateDashboard();
-    showToast("Perfil atualizado!");
+    showToast("Perfil atualizado com sucesso!");
 });
 
 document.getElementById("profilePhoto").addEventListener("change", event => {
