@@ -1,0 +1,516 @@
+// ==========================================
+// EDUCAFIN - JAVASCRIPT
+// ==========================================
+
+const STORAGE_KEY = "educafin_users";
+const SESSION_KEY = "educafin_session";
+
+let currentUser = null;
+
+// ==========================================
+// FUNÇÕES AUXILIARES
+// ==========================================
+
+function getUsers() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+}
+
+function saveUsers(users) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+}
+
+function getCurrentUser() {
+    const sessionId = localStorage.getItem(SESSION_KEY);
+    if (!sessionId) return null;
+    return getUsers().find(user => user.id === sessionId) || null;
+}
+
+function updateCurrentUser(updatedData) {
+    if (!currentUser) return;
+    const users = getUsers();
+    const index = users.findIndex(user => user.id === currentUser.id);
+    if (index === -1) return;
+
+    users[index] = {
+        ...users[index],
+        ...updatedData
+    };
+
+    saveUsers(users);
+    currentUser = users[index];
+}
+
+function formatCurrency(value) {
+    return Number(value).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
+
+// ==========================================
+// NAVEGAÇÃO
+// ==========================================
+
+const pageTitles = {
+    dashboard: "Dashboard",
+    simulator: "Simulador",
+    goals: "Objetivos",
+    challenges: "Desafios",
+    learning: "Aprendizado",
+    profile: "Meu perfil"
+};
+
+function showPage(pageId) {
+    document.querySelectorAll(".page").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    const selectedPage = document.getElementById(pageId);
+    if (selectedPage) {
+        selectedPage.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-item").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === pageId);
+    });
+
+    const breadcrumb = document.getElementById("breadcrumbCurrent");
+    if (breadcrumb && pageTitles[pageId]) {
+        breadcrumb.textContent = pageTitles[pageId];
+    }
+}
+
+document.querySelectorAll(".nav-item").forEach(button => {
+    button.addEventListener("click", () => {
+        showPage(button.dataset.page);
+    });
+});
+
+// ==========================================
+// AUTENTICAÇÃO
+// ==========================================
+
+const authSection = document.getElementById("authSection");
+const appSection = document.getElementById("app");
+const loginBox = document.getElementById("loginBox");
+const registerBox = document.getElementById("registerBox");
+const tabLogin = document.getElementById("tabLogin");
+const tabRegister = document.getElementById("tabRegister");
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+
+function switchAuthTab(mode) {
+    const isLogin = mode === "login";
+    loginBox.classList.toggle("hidden", !isLogin);
+    registerBox.classList.toggle("hidden", isLogin);
+    tabLogin.classList.toggle("active", isLogin);
+    tabRegister.classList.toggle("active", !isLogin);
+}
+
+tabLogin.addEventListener("click", () => switchAuthTab("login"));
+tabRegister.addEventListener("click", () => switchAuthTab("register"));
+document.getElementById("showRegister").addEventListener("click", () => switchAuthTab("register"));
+document.getElementById("showLogin").addEventListener("click", () => switchAuthTab("login"));
+
+registerForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = document.getElementById("registerName").value.trim();
+    const password = document.getElementById("registerPassword").value;
+
+    if (name.length < 2 || password.length < 4) {
+        showToast("Informe um nome e uma senha com pelo menos 4 caracteres.");
+        return;
+    }
+
+    const users = getUsers();
+    const existingUser = users.find(user =>
+        user.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (existingUser) {
+        showToast("Este nome já está cadastrado.");
+        return;
+    }
+
+    const newUser = {
+        id: Date.now().toString(),
+        name,
+        password,
+        income: 1000,
+        expenses: [],
+        goals: [],
+        xp: 0,
+        completedChallenges: [],
+        photo: null
+    };
+
+    users.push(newUser);
+    saveUsers(users);
+
+    currentUser = newUser;
+    localStorage.setItem(SESSION_KEY, newUser.id);
+
+    registerForm.reset();
+    showToast("Cadastro realizado com sucesso!");
+    enterApplication();
+});
+
+loginForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = document.getElementById("loginName").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const user = getUsers().find(u =>
+        u.name.toLowerCase() === name.toLowerCase() &&
+        u.password === password
+    );
+
+    if (!user) {
+        showToast("Nome ou senha incorretos.");
+        return;
+    }
+
+    currentUser = user;
+    localStorage.setItem(SESSION_KEY, user.id);
+    loginForm.reset();
+    enterApplication();
+});
+
+function enterApplication() {
+    authSection.classList.add("hidden");
+    appSection.classList.remove("hidden");
+
+    updateDashboard();
+    updateProfile();
+    renderGoals();
+    updateChallenges();
+    showPage("dashboard");
+}
+
+document.getElementById("logoutButton").addEventListener("click", () => {
+    localStorage.removeItem(SESSION_KEY);
+    currentUser = null;
+
+    appSection.classList.add("hidden");
+    authSection.classList.remove("hidden");
+    switchAuthTab("login");
+    showToast("Você saiu da sua conta.");
+});
+
+// ==========================================
+// DASHBOARD & SIMULADOR
+// ==========================================
+
+function calculateExpenses() {
+    return currentUser.expenses.reduce((total, expense) => total + expense.value, 0);
+}
+
+function calculateBalance() {
+    return currentUser.income - calculateExpenses();
+}
+
+function updateDashboard() {
+    if (!currentUser) return;
+
+    const totalExpenses = calculateExpenses();
+    const balance = calculateBalance();
+    const percentUsed = currentUser.income > 0
+        ? Math.min(Math.round((totalExpenses / currentUser.income) * 100), 100)
+        : 0;
+
+    document.getElementById("userName").textContent = currentUser.name;
+    document.getElementById("headerUserName").textContent = currentUser.name;
+    document.getElementById("balance").textContent = formatCurrency(balance);
+    document.getElementById("totalExpenses").textContent = formatCurrency(totalExpenses);
+    document.getElementById("userXP").innerHTML = `${currentUser.xp} <span>XP</span>`;
+
+    document.getElementById("incomeSummary").textContent = formatCurrency(currentUser.income);
+    document.getElementById("expensesSummary").textContent = formatCurrency(totalExpenses);
+    document.getElementById("remainingBalance").textContent = formatCurrency(balance);
+    document.getElementById("budgetPercent").textContent = `${percentUsed}%`;
+    document.getElementById("budgetBar").style.width = `${percentUsed}%`;
+    document.getElementById("budgetLimitLabel").textContent = formatCurrency(currentUser.income);
+
+    updateProgress();
+    updateHistory();
+}
+
+function updateProgress() {
+    const progress = Math.min(currentUser.xp, 100);
+    document.getElementById("progressText").textContent = `${progress}%`;
+    document.getElementById("progressFill").style.width = `${progress}%`;
+}
+
+document.getElementById("saveIncome").addEventListener("click", () => {
+    const incomeInput = document.getElementById("monthlyIncome");
+    const income = Number(incomeInput.value);
+
+    if (!Number.isFinite(income) || income <= 0) {
+        showToast("Informe uma renda válida.");
+        return;
+    }
+
+    updateCurrentUser({ income });
+    incomeInput.value = "";
+    updateDashboard();
+    showToast("Renda atualizada!");
+});
+
+document.getElementById("expenseForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const description = document.getElementById("expenseDescription").value.trim();
+    const category = document.getElementById("expenseCategory").value;
+    const value = Number(document.getElementById("expenseValue").value);
+
+    if (!description || !category || !Number.isFinite(value) || value <= 0) {
+        showToast("Preencha todos os campos corretamente.");
+        return;
+    }
+
+    const newExpense = {
+        id: Date.now().toString(),
+        description,
+        category,
+        value,
+        date: new Date().toLocaleDateString("pt-BR")
+    };
+
+    updateCurrentUser({
+        expenses: [...currentUser.expenses, newExpense]
+    });
+
+    event.target.reset();
+    updateDashboard();
+    showToast("Despesa registrada com sucesso!");
+});
+
+function updateHistory() {
+    const history = document.getElementById("transactionHistory");
+    history.replaceChildren();
+
+    if (currentUser.expenses.length === 0) {
+        history.innerHTML = `
+            <div class="history-row">
+                <div class="history-info">
+                    <strong>Nenhuma movimentação registrada</strong>
+                    <small>Adicione despesas no simulador</small>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    [...currentUser.expenses].reverse().forEach(expense => {
+        const row = document.createElement("div");
+        row.className = "history-row";
+
+        const info = document.createElement("div");
+        info.className = "history-info";
+        info.innerHTML = `<strong>${expense.description}</strong><small>${expense.category} • ${expense.date}</small>`;
+
+        const amount = document.createElement("span");
+        amount.className = "history-amount";
+        amount.textContent = `- ${formatCurrency(expense.value)}`;
+
+        row.append(info, amount);
+        history.appendChild(row);
+    });
+}
+
+// ==========================================
+// OBJETIVOS FINANCEIROS
+// ==========================================
+
+document.getElementById("goalForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = document.getElementById("goalName").value.trim();
+    const value = Number(document.getElementById("goalValue").value);
+
+    if (!name || !Number.isFinite(value) || value <= 0) {
+        showToast("Informe um objetivo e um valor válido.");
+        return;
+    }
+
+    const newGoal = {
+        id: Date.now().toString(),
+        name,
+        value
+    };
+
+    updateCurrentUser({
+        goals: [...currentUser.goals, newGoal]
+    });
+
+    event.target.reset();
+    renderGoals();
+    showToast("Objetivo criado com sucesso!");
+});
+
+function renderGoals() {
+    const goalsList = document.getElementById("goalsList");
+    const dashboardGoalsList = document.getElementById("dashboardGoalsList");
+
+    goalsList.replaceChildren();
+    dashboardGoalsList.replaceChildren();
+
+    if (currentUser.goals.length === 0) {
+        goalsList.innerHTML = `<p>Você ainda não possui objetivos cadastrados.</p>`;
+        dashboardGoalsList.innerHTML = `<p>Nenhum objetivo criado ainda.</p>`;
+        return;
+    }
+
+    currentUser.goals.forEach(goal => {
+        const card = document.createElement("div");
+        card.className = "goal-card";
+        card.innerHTML = `
+            <h3>${goal.name}</h3>
+            <p>Meta: <strong>${formatCurrency(goal.value)}</strong></p>
+        `;
+
+        goalsList.appendChild(card);
+        dashboardGoalsList.appendChild(card.cloneNode(true));
+    });
+}
+
+// ==========================================
+// DESAFIOS E XP
+// ==========================================
+
+document.querySelectorAll(".challenge-button").forEach(button => {
+    const challengeId = button.dataset.xp;
+
+    button.addEventListener("click", () => {
+        if (!currentUser) return;
+
+        if (currentUser.completedChallenges.includes(challengeId)) {
+            showToast("Você já concluiu este desafio!");
+            return;
+        }
+
+        const xp = Number(challengeId);
+
+        updateCurrentUser({
+            xp: currentUser.xp + xp,
+            completedChallenges: [...currentUser.completedChallenges, challengeId]
+        });
+
+        updateChallenges();
+        updateDashboard();
+        showToast(`Parabéns! Você ganhou ${xp} XP!`);
+    });
+});
+
+function updateChallenges() {
+    document.querySelectorAll(".challenge-button").forEach(button => {
+        const challengeId = button.dataset.xp;
+        const completed = currentUser.completedChallenges.includes(challengeId);
+
+        button.disabled = completed;
+        button.textContent = completed ? "Desafio concluído" : "Concluir desafio";
+    });
+}
+
+// ==========================================
+// PERFIL
+// ==========================================
+
+function updateProfile() {
+    document.getElementById("profileName").value = currentUser.name;
+
+    const avatar = document.querySelector(".profile-avatar");
+    const headerAvatar = document.querySelector(".user-avatar");
+
+    if (currentUser.photo) {
+        [avatar, headerAvatar].forEach(element => {
+            if (!element) return;
+            element.replaceChildren();
+
+            const image = document.createElement("img");
+            image.src = currentUser.photo;
+            image.alt = "Foto de perfil";
+            element.appendChild(image);
+        });
+    }
+}
+
+document.getElementById("profileForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = document.getElementById("profileName").value.trim();
+    if (name.length < 2) {
+        showToast("Informe um nome válido.");
+        return;
+    }
+
+    const users = getUsers();
+    const nameExists = users.some(user =>
+        user.id !== currentUser.id &&
+        user.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (nameExists) {
+        showToast("Este nome já está sendo utilizado.");
+        return;
+    }
+
+    updateCurrentUser({ name });
+    updateDashboard();
+    showToast("Perfil atualizado!");
+});
+
+document.getElementById("profilePhoto").addEventListener("change", event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        showToast("Selecione um arquivo de imagem.");
+        event.target.value = "";
+        return;
+    }
+
+    if (file.size > 1024 * 1024) {
+        showToast("A imagem deve ter no máximo 1 MB.");
+        event.target.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+        updateCurrentUser({ photo: reader.result });
+        updateProfile();
+        showToast("Foto de perfil atualizada!");
+    };
+    reader.readAsDataURL(file);
+});
+
+// ==========================================
+// INICIALIZAÇÃO
+// ==========================================
+
+function initializeApp() {
+    currentUser = getCurrentUser();
+
+    if (currentUser) {
+        enterApplication();
+    } else {
+        authSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        switchAuthTab("login");
+    }
+}
+
+initializeApp();

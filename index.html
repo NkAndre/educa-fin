@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EducaFin - Aprenda educação financeira de forma prática e interativa.">
+    <title>EducaFin | Educação Financeira</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- LOGIN E CADASTRO -->
+    <section id="authSection" class="auth-screen">
+        <div class="auth-art">
+            <a href="#" class="brand brand-light">
+                <span class="brand-mark">E</span>
+                <span>Educa<span>Fin</span></span>
+            </a>
+
+            <div class="art-copy">
+                <span class="eyebrow">EDUCAÇÃO FINANCEIRA PRÁTICA</span>
+                <h1>Aprenda a cuidar melhor do seu dinheiro.</h1>
+                <p>Simule gastos, crie metas e ganhe XP enquanto desenvolve bons hábitos financeiros.</p>
+
+                <div class="art-stat">
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div>
+                        <strong>Simulação sem risco</strong>
+                        <small>Teste decisões com renda fictícia antes de aplicar no dia a dia.</small>
+                    </div>
+                </div>
+            </div>
+
+            <small>EducaFin • Ambiente educativo</small>
+        </div>
+
+        <div class="auth-panel">
+            <div class="auth-box">
+                <div class="auth-tabs">
+                    <button type="button" id="tabLogin" class="auth-tab active">Entrar</button>
+                    <button type="button" id="tabRegister" class="auth-tab">Cadastrar</button>
+                </div>
+
+                <!-- LOGIN -->
+                <div id="loginBox">
+                    <h2>Bem-vindo de volta</h2>
+                    <p>Acesse sua conta para continuar sua evolução.</p>
+
+                    <form id="loginForm">
+                        <label for="loginName">Nome</label>
+                        <input type="text" id="loginName" placeholder="Digite seu nome" required>
+
+                        <label for="loginPassword">Senha</label>
+                        <input type="password" id="loginPassword" placeholder="Digite sua senha" required>
+
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <span>Entrar</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <p class="auth-note">
+                        Ainda não tem conta?
+                        <button type="button" id="showRegister" class="text-button">Cadastre-se</button>
+                    </p>
+                </div>
+
+                <!-- CADASTRO -->
+                <div id="registerBox" class="hidden">
+                    <h2>Crie sua conta</h2>
+                    <p>Comece sua jornada financeira agora.</p>
+
+                    <form id="registerForm">
+                        <label for="registerName">Nome</label>
+                        <input type="text" id="registerName" placeholder="Seu nome" required>
+
+                        <label for="registerPassword">Senha</label>
+                        <input type="password" id="registerPassword" placeholder="Crie uma senha" required>
+
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <span>Criar conta</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <p class="auth-note">
+                        Já possui uma conta?
+                        <button type="button" id="showLogin" class="text-button">Fazer login</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- APLICAÇÃO -->
+    <div id="app" class="app-shell hidden">
+
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
+            <a href="#dashboard" class="brand">
+                <span class="brand-mark">E</span>
+                <span>Educa<span>Fin</span></span>
+            </a>
+
+            <span class="side-label">MENU PRINCIPAL</span>
+
+            <nav class="side-nav">
+                <button type="button" class="nav-item active" data-page="dashboard">
+                    <i class="fa-solid fa-house nav-icon"></i>
+                    <span>Dashboard</span>
+                </button>
+
+                <button type="button" class="nav-item" data-page="simulator">
+                    <i class="fa-solid fa-calculator nav-icon"></i>
+                    <span>Simulador</span>
+                </button>
+
+                <button type="button" class="nav-item" data-page="goals">
+                    <i class="fa-solid fa-bullseye nav-icon"></i>
+                    <span>Objetivos</span>
+                </button>
+
+                <button type="button" class="nav-item" data-page="challenges">
+                    <i class="fa-solid fa-trophy nav-icon"></i>
+                    <span>Desafios</span>
+                </button>
+
+                <button type="button" class="nav-item" data-page="learning">
+                    <i class="fa-solid fa-book-open nav-icon"></i>
+                    <span>Aprendizado</span>
+                </button>
+
+                <button type="button" class="nav-item" data-page="profile">
+                    <i class="fa-solid fa-user nav-icon"></i>
+                    <span>Meu perfil</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="side-tip">
+                    <i class="fa-solid fa-sparkles tip-spark"></i>
+                    <strong>Dica rápida</strong>
+                    <p>Registre pequenas despesas diárias para entender para onde seu dinheiro vai.</p>
+                </div>
+
+                <button type="button" id="logoutButton" class="btn btn-primary btn-full logout">
+                    <span>Sair</span>
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+
+                <div class="side-version">VERSÃO 1.0</div>
+            </div>
+        </aside>
+
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="main-area">
+
+            <!-- TOPO -->
+            <header class="topbar">
+                <div class="breadcrumb">
+                    EducaFin <span>/</span> <strong id="breadcrumbCurrent">Dashboard</strong>
+                </div>
+
+                <div class="top-actions">
+                    <div class="user-chip">
+                        <div class="avatar avatar-small user-avatar">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <span id="headerUserName">Estudante</span>
+                    </div>
+                </div>
+            </header>
+
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="page active">
+                <div class="page-heading">
+                    <div>
+                        <h1>Olá, <span id="userName">Estudante</span>! <i class="fa-solid fa-hand wave"></i></h1>
+                        <p>Acompanhe sua evolução financeira e seu progresso.</p>
+                    </div>
+                    <span class="level-pill"><span>★</span> Nível Iniciante</span>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="balance-card">
+                        <div class="card-top">
+                            <span>Saldo disponível</span>
+                            <span class="fake-tag">SIMULADO</span>
+                        </div>
+                        <div id="balance" class="balance-value">R$ 1.000,00</div>
+                        <div class="balance-sub">Baseado na renda e despesas simuladas</div>
+                        <div class="balance-bottom">
+                            <div>
+                                <span>Despesas totais</span>
+                                <strong id="totalExpenses">R$ 0,00</strong>
+                            </div>
+                            <div>
+                                <span>Progresso</span>
+                                <strong id="progressText">0%</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="xp-card">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Pontos conquistados</h3>
+                                <p>Ganhe XP concluindo desafios</p>
+                            </div>
+                        </div>
+                        <div id="userXP" class="xp-number">0 <span>XP</span></div>
+                        <div class="progress-track" style="margin-top: 16px;">
+                            <span id="progressFill" style="width: 0%;"></span>
+                        </div>
+                        <div class="progress-label">
+                            <span>Início</span>
+                            <span>Próximo nível</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Metas e movimentações</h2>
+                        <p>Resumo dos seus objetivos e histórico recente</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Objetivos financeiros</h3>
+                                <p>Acompanhe o andamento das suas metas</p>
+                            </div>
+                        </div>
+                        <div id="dashboardGoalsList" class="goals-list">
+                            <p>Nenhum objetivo criado ainda.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel history-panel">
+                        <div class="panel-heading" style="padding-top: 20px;">
+                            <div>
+                                <h3>Histórico financeiro</h3>
+                                <p>Últimas movimentações registradas</p>
+                            </div>
+                        </div>
+                        <div id="transactionHistory">
+                            <div class="history-row">
+                                <div class="history-info">
+                                    <strong>Nenhuma movimentação registrada</strong>
+                                    <small>Adicione despesas no simulador</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- SIMULADOR -->
+            <section id="simulator" class="page">
+                <div class="page-heading">
+                    <div>
+                        <h1>Simulador financeiro</h1>
+                        <p>Organize seu dinheiro usando uma renda fictícia.</p>
+                    </div>
+                </div>
+
+                <div class="budget-summary">
+                    <div class="summary-box">
+                        <span>Renda mensal</span>
+                        <strong id="incomeSummary">R$ 1.000,00</strong>
+                        <small>Valor simulado</small>
+                    </div>
+                    <div class="summary-box">
+                        <span>Despesas</span>
+                        <strong id="expensesSummary">R$ 0,00</strong>
+                        <small>Total registrado</small>
+                    </div>
+                    <div class="summary-box summary-highlight">
+                        <span>Saldo restante</span>
+                        <strong id="remainingBalance">R$ 1.000,00</strong>
+                        <small>Disponível no mês</small>
+                    </div>
+                </div>
+
+                <div class="simulator-grid">
+                    <div class="panel form-panel">
+                        <h3>Sua renda mensal fictícia</h3>
+                        <div class="inline-form">
+                            <div class="field-grow">
+                                <label for="monthlyIncome">Quanto você recebe?</label>
+                                <input type="number" id="monthlyIncome" placeholder="Ex: 1500" min="0">
+                            </div>
+                            <button type="button" id="saveIncome" class="btn btn-primary">Atualizar renda</button>
+                        </div>
+
+                        <div class="soft-divider"></div>
+
+                        <h3>Registrar despesa</h3>
+                        <form id="expenseForm">
+                            <label for="expenseDescription">Descrição</label>
+                            <input type="text" id="expenseDescription" placeholder="Ex: Alimentação" required>
+
+                            <div class="two-fields">
+                                <div>
+                                    <label for="expenseCategory">Categoria</label>
+                                    <select id="expenseCategory" required>
+                                        <option value="">Selecione</option>
+                                        <option value="Alimentação">Alimentação</option>
+                                        <option value="Transporte">Transporte</option>
+                                        <option value="Lazer">Lazer</option>
+                                        <option value="Educação">Educação</option>
+                                        <option value="Outros">Outros</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="expenseValue">Valor (R$)</label>
+                                    <input type="number" id="expenseValue" placeholder="Ex: 50" min="0.01" step="0.01" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Registrar despesa</button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Uso do orçamento</h3>
+                        <div class="budget-meter">
+                            <div class="meter-top">
+                                <span>Percentual comprometido</span>
+                                <strong id="budgetPercent">0%</strong>
+                            </div>
+                            <div class="progress-track large">
+                                <span id="budgetBar" style="width: 0%;"></span>
+                            </div>
+                            <div class="meter-foot">
+                                <span>R$ 0,00</span>
+                                <span id="budgetLimitLabel">R$ 1.000,00</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-advice">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <div>
+                                <strong>Dica de orçamento</strong>
+                                <p>Tente manter suas despesas abaixo da sua renda para sobrar margem para objetivos.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- OBJETIVOS -->
+            <section id="goals" class="page">
+                <div class="page-heading">
+                    <div>
+                        <h1>Objetivos financeiros</h1>
+                        <p>Defina metas e acompanhe suas conquistas.</p>
+                    </div>
+                </div>
+
+                <div class="panel form-panel">
+                    <h3>Criar novo objetivo</h3>
+                    <form id="goalForm">
+                        <div class="two-fields">
+                            <div>
+                                <label for="goalName">Nome do objetivo</label>
+                                <input type="text" id="goalName" placeholder="Ex: Comprar um notebook" required>
+                            </div>
+                            <div>
+                                <label for="goalValue">Valor necessário (R$)</label>
+                                <input type="number" id="goalValue" placeholder="Ex: 2500" min="0.01" step="0.01" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Criar objetivo</button>
+                    </form>
+                </div>
+
+                <div id="goalsList" class="goals-list"></div>
+            </section>
+
+
+            <!-- DESAFIOS -->
+            <section id="challenges" class="page">
+                <div class="page-heading">
+                    <div>
+                        <h1>Desafios financeiros</h1>
+                        <p>Aprenda enquanto conquista pontos!</p>
+                    </div>
+                </div>
+
+                <div class="challenge-banner">
+                    <div>
+                        <span class="eyebrow">GAMIFICAÇÃO</span>
+                        <h2>Complete desafios e suba seu XP</h2>
+                        <p>Pratique decisões conscientes no dia a dia.</p>
+                    </div>
+                </div>
+
+                <div class="challenge-grid">
+                    <div class="challenge-card">
+                        <div class="card-symbol"><i class="fa-solid fa-piggy-bank"></i></div>
+                        <h3>Desafio da economia</h3>
+                        <p>Imagine que você precisa economizar parte da sua renda durante um mês.</p>
+                        <div class="card-meta">
+                            <span class="xp-tag">+50 XP</span>
+                            <button type="button" class="btn btn-primary challenge-button" data-xp="50">Concluir desafio</button>
+                        </div>
+                    </div>
+
+                    <div class="challenge-card">
+                        <div class="card-symbol"><i class="fa-solid fa-cart-shopping"></i></div>
+                        <h3>Consumo consciente</h3>
+                        <p>Identifique uma compra que pode ser evitada e pense em alternativas.</p>
+                        <div class="card-meta">
+                            <span class="xp-tag">+30 XP</span>
+                            <button type="button" class="btn btn-primary challenge-button" data-xp="30">Concluir desafio</button>
+                        </div>
+                    </div>
+
+                    <div class="challenge-card">
+                        <div class="card-symbol"><i class="fa-solid fa-coins"></i></div>
+                        <h3>Planejamento financeiro</h3>
+                        <p>Monte um orçamento fictício dividindo sua renda entre necessidades e desejos.</p>
+                        <div class="card-meta">
+                            <span class="xp-tag">+40 XP</span>
+                            <button type="button" class="btn btn-primary challenge-button" data-xp="40">Concluir desafio</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- APRENDIZADO -->
+            <section id="learning" class="page">
+                <div class="page-heading">
+                    <div>
+                        <h1>Central de aprendizado</h1>
+                        <p>Conhecimento financeiro para o seu dia a dia.</p>
+                    </div>
+                </div>
+
+                <div class="learn-feature">
+                    <div>
+                        <span class="eyebrow">FUNDAMENTOS</span>
+                        <h2>Base sólida para suas finanças</h2>
+                        <p>Entenda conceitos essenciais antes de tomar decisões maiores.</p>
+                    </div>
+                </div>
+
+                <div class="lesson-grid">
+                    <article class="lesson-card">
+                        <div class="lesson-symbol"><i class="fa-solid fa-wallet"></i></div>
+                        <h3>Educação financeira</h3>
+                        <p>Entenda como administrar seu dinheiro e tomar decisões conscientes.</p>
+                    </article>
+
+                    <article class="lesson-card">
+                        <div class="lesson-symbol"><i class="fa-solid fa-chart-pie"></i></div>
+                        <h3>Orçamento pessoal</h3>
+                        <p>Aprenda a organizar sua renda, controlar gastos e planejar despesas.</p>
+                    </article>
+
+                    <article class="lesson-card">
+                        <div class="lesson-symbol"><i class="fa-solid fa-percent"></i></div>
+                        <h3>Juros e porcentagem</h3>
+                        <p>Descubra como os juros influenciam compras, empréstimos e investimentos.</p>
+                    </article>
+                </div>
+            </section>
+
+
+            <!-- PERFIL -->
+            <section id="profile" class="page">
+                <div class="page-heading">
+                    <div>
+                        <h1>Meu perfil</h1>
+                        <p>Gerencie suas informações pessoais.</p>
+                    </div>
+                </div>
+
+                <div class="panel form-panel">
+                    <div class="avatar profile-avatar" style="width: 64px; height: 64px; font-size: 24px; margin-bottom: 16px;">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <form id="profileForm">
+                        <label for="profileName">Nome</label>
+                        <input type="text" id="profileName" placeholder="Seu nome" required>
+
+                        <label for="profilePhoto">Foto de perfil</label>
+                        <input type="file" id="profilePhoto" accept="image/*">
+
+                        <button type="submit" class="btn btn-primary">Salvar alterações</button>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
