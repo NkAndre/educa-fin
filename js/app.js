@@ -1,11 +1,70 @@
 // ==========================================
-// EDUCAFIN - JAVASCRIPT
+// EDUCAFIN - JAVASCRIPT COMPLETO
 // ==========================================
 
 const STORAGE_KEY = "educafin_users";
 const SESSION_KEY = "educafin_session";
 
 let currentUser = null;
+let activeLessonId = null;
+let quizAnsweredCorrectly = false;
+
+const LESSONS = [
+    {
+        id: "educacao-financeira",
+        category: "FUNDAMENTOS",
+        icon: "fa-wallet",
+        title: "Educação financeira",
+        summary: "Cuidar do dinheiro começa por separar o que você ganha do que você gasta e entender a diferença entre necessidade e impulso.",
+        xp: 25,
+        question: "Qual é o primeiro passo saudável ao receber uma renda ou mesada?",
+        options: [
+            "Gastar tudo nos primeiros dias e ajustar depois",
+            "Registrar quanto entra e planejar limites antes de gastar",
+            "Ignorar pequenos gastos do dia a dia"
+        ],
+        correctIndex: 1
+    },
+    {
+        id: "orcamento-pessoal",
+        category: "PLANEJAMENTO",
+        icon: "fa-chart-pie",
+        title: "Orçamento pessoal",
+        summary: "Um orçamento simples ajuda você a enxergar quanto sobra para metas e evita que as despesas ultrapassem sua renda mensal.",
+        xp: 25,
+        question: "O que acontece quando suas despesas mensais superam sua renda?",
+        options: [
+            "Você cria margem automática para investimentos",
+            "Seu saldo fica negativo e você perde capacidade de cumprir metas",
+            "O orçamento se equilibra sozinho no mês seguinte"
+        ],
+        correctIndex: 1
+    },
+    {
+        id: "juros-porcentagem",
+        category: "MATEMÁTICA FINANCEIRA",
+        icon: "fa-percent",
+        title: "Juros e porcentagem",
+        summary: "Parcelar ou pegar crédito com juros aumenta o valor final pago. Entender percentuais evita compras que parecem baratas no curto prazo.",
+        xp: 30,
+        question: "Em uma compra parcelada com juros, o valor total pago ao final tende a ser:",
+        options: [
+            "Menor que o preço à vista",
+            "Igual ao preço de etiqueta sem acréscimos",
+            "Maior do que o valor original à vista"
+        ],
+        correctIndex: 2
+    }
+];
+
+const pageTitles = {
+    dashboard: "Dashboard",
+    simulator: "Simulador",
+    goals: "Objetivos",
+    challenges: "Desafios",
+    learning: "Aprendizado",
+    profile: "Meu perfil"
+};
 
 // ==========================================
 // FUNÇÕES AUXILIARES
@@ -22,7 +81,18 @@ function saveUsers(users) {
 function getCurrentUser() {
     const sessionId = localStorage.getItem(SESSION_KEY);
     if (!sessionId) return null;
-    return getUsers().find(user => user.id === sessionId) || null;
+    const found = getUsers().find(user => user.id === sessionId) || null;
+    if (!found) return null;
+
+    return {
+        expenses: [],
+        goals: [],
+        xp: 0,
+        completedChallenges: [],
+        completedLessons: [],
+        photo: null,
+        ...found
+    };
 }
 
 function updateCurrentUser(updatedData) {
@@ -49,6 +119,8 @@ function formatCurrency(value) {
 
 function showToast(message) {
     const toast = document.getElementById("toast");
+    if (!toast) return;
+
     toast.textContent = message;
     toast.classList.add("show");
 
@@ -60,15 +132,6 @@ function showToast(message) {
 // ==========================================
 // NAVEGAÇÃO
 // ==========================================
-
-const pageTitles = {
-    dashboard: "Dashboard",
-    simulator: "Simulador",
-    goals: "Objetivos",
-    challenges: "Desafios",
-    learning: "Aprendizado",
-    profile: "Meu perfil"
-};
 
 function showPage(pageId) {
     document.querySelectorAll(".page").forEach(section => {
@@ -152,6 +215,7 @@ registerForm.addEventListener("submit", event => {
         goals: [],
         xp: 0,
         completedChallenges: [],
+        completedLessons: [],
         photo: null
     };
 
@@ -182,7 +246,15 @@ loginForm.addEventListener("submit", event => {
         return;
     }
 
-    currentUser = user;
+    currentUser = {
+        expenses: [],
+        goals: [],
+        xp: 0,
+        completedChallenges: [],
+        completedLessons: [],
+        photo: null,
+        ...user
+    };
     localStorage.setItem(SESSION_KEY, user.id);
     loginForm.reset();
     enterApplication();
@@ -196,12 +268,14 @@ function enterApplication() {
     updateProfile();
     renderGoals();
     updateChallenges();
+    renderLessons();
     showPage("dashboard");
 }
 
 document.getElementById("logoutButton").addEventListener("click", () => {
     localStorage.removeItem(SESSION_KEY);
     currentUser = null;
+    activeLessonId = null;
 
     appSection.classList.add("hidden");
     authSection.classList.remove("hidden");
@@ -423,6 +497,144 @@ function updateChallenges() {
         button.textContent = completed ? "Desafio concluído" : "Concluir desafio";
     });
 }
+
+// ==========================================
+// APRENDIZADO INTERATIVO & QUIZ
+// ==========================================
+
+function getCompletedLessons() {
+    if (!currentUser) return [];
+    if (!Array.isArray(currentUser.completedLessons)) {
+        currentUser.completedLessons = [];
+    }
+    return currentUser.completedLessons;
+}
+
+function renderLessons() {
+    const grid = document.getElementById("lessonsGrid");
+    if (!grid || !currentUser) return;
+
+    const completed = getCompletedLessons();
+    const total = LESSONS.length;
+    const doneCount = completed.length;
+    const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+    const pill = document.getElementById("learningCountPill");
+    const pctEl = document.getElementById("learningPercentText");
+    if (pill) pill.innerHTML = `<span>★</span> ${doneCount}/${total} concluídas`;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+
+    grid.replaceChildren();
+
+    LESSONS.forEach(lesson => {
+        const isDone = completed.includes(lesson.id);
+        const card = document.createElement("article");
+        card.className = `lesson-card${isDone ? " completed" : ""}`;
+        card.innerHTML = `
+            <div class="lesson-symbol"><i class="fa-solid ${lesson.icon}"></i></div>
+            <h3>${lesson.title}</h3>
+            <p>${lesson.summary}</p>
+            <div class="card-meta">
+                <span class="xp-tag">+${lesson.xp} XP</span>
+                <button type="button" class="btn btn-primary open-lesson-btn" data-lesson="${lesson.id}">
+                    ${isDone ? "Revisar lição" : "Estudar lição"}
+                </button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+
+    grid.querySelectorAll(".open-lesson-btn").forEach(btn => {
+        btn.addEventListener("click", () => openLesson(btn.dataset.lesson));
+    });
+}
+
+function openLesson(lessonId) {
+    const lesson = LESSONS.find(item => item.id === lessonId);
+    if (!lesson) return;
+
+    activeLessonId = lesson.id;
+    quizAnsweredCorrectly = getCompletedLessons().includes(lesson.id);
+
+    const panel = document.getElementById("lessonModalPanel");
+    if (!panel) return;
+
+    document.getElementById("lessonCategoryTag").textContent = lesson.category;
+    document.getElementById("lessonTitle").textContent = lesson.title;
+    document.getElementById("lessonBody").textContent = lesson.summary;
+    document.getElementById("lessonXpReward").textContent = `+${lesson.xp} XP`;
+    document.getElementById("quizQuestion").textContent = lesson.question;
+
+    const feedback = document.getElementById("quizFeedback");
+    feedback.textContent = quizAnsweredCorrectly
+        ? "Lição já concluída! Você pode revisar ou concluir outras."
+        : "Escolha uma alternativa para validar a lição.";
+
+    const optionsContainer = document.getElementById("quizOptions");
+    optionsContainer.replaceChildren();
+
+    lesson.options.forEach((optText, idx) => {
+        const optBtn = document.createElement("button");
+        optBtn.type = "button";
+        optBtn.className = "quiz-option";
+        optBtn.textContent = optText;
+
+        optBtn.addEventListener("click", () => {
+            optionsContainer.querySelectorAll(".quiz-option").forEach(el => el.classList.remove("selected"));
+            optBtn.classList.add("selected");
+
+            if (idx === lesson.correctIndex) {
+                quizAnsweredCorrectly = true;
+                feedback.textContent = "Resposta correta! Agora você pode concluir a lição e ganhar XP.";
+            } else {
+                quizAnsweredCorrectly = false;
+                feedback.textContent = "Ainda não é essa. Tente outra opção.";
+            }
+        });
+
+        optionsContainer.appendChild(optBtn);
+    });
+
+    const completeBtn = document.getElementById("completeLessonBtn");
+    const alreadyDone = getCompletedLessons().includes(lesson.id);
+    completeBtn.disabled = alreadyDone;
+    completeBtn.textContent = alreadyDone ? "Lição concluída" : "Concluir lição";
+
+    panel.classList.remove("hidden");
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+document.getElementById("closeLessonBtn")?.addEventListener("click", () => {
+    document.getElementById("lessonModalPanel")?.classList.add("hidden");
+    activeLessonId = null;
+});
+
+document.getElementById("completeLessonBtn")?.addEventListener("click", () => {
+    if (!currentUser || !activeLessonId) return;
+    const lesson = LESSONS.find(item => item.id === activeLessonId);
+    if (!lesson) return;
+
+    const completed = getCompletedLessons();
+    if (completed.includes(lesson.id)) {
+        showToast("Você já concluiu esta lição!");
+        return;
+    }
+
+    if (!quizAnsweredCorrectly) {
+        showToast("Responda ao quiz corretamente antes de concluir!");
+        return;
+    }
+
+    updateCurrentUser({
+        xp: currentUser.xp + lesson.xp,
+        completedLessons: [...completed, lesson.id]
+    });
+
+    renderLessons();
+    updateDashboard();
+    openLesson(lesson.id);
+    showToast(`Lição concluída! +${lesson.xp} XP`);
+});
 
 // ==========================================
 // PERFIL

@@ -987,3 +987,102 @@ p {
     grid-template-columns: 1fr;
   }
 }
+
+.learn-progress-box {
+  text-align: right;
+  background: #ffffff1a;
+  padding: 12px 18px;
+  border-radius: 12px;
+}
+
+.learn-progress-box strong {
+  display: block;
+  font: 800 22px "Manrope", sans-serif;
+  color: var(--lime);
+}
+
+.learn-progress-box small {
+  color: #d6ebe1;
+  font-size: 11px;
+}
+
+.lesson-card.completed {
+  border-color: #9ec9b5;
+  background: #f8fcfa;
+}
+
+.lesson-status {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.lesson-reader {
+  margin-top: 20px;
+}
+
+.lesson-reader-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.btn-secondary-outline {
+  background: #f3f6f4;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.lesson-body {
+  color: var(--ink);
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.lesson-quiz {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f6f9f7;
+  border: 1px solid var(--line);
+}
+
+.lesson-quiz h4 {
+  margin: 0 0 8px;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.quiz-option {
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid #dce4df;
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.quiz-option.selected {
+  border-color: var(--green);
+  background: var(--mint);
+  font-weight: 700;
+}
+
+.quiz-feedback {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.lesson-reader-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+}

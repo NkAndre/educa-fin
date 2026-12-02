@@ -447,41 +447,53 @@
             </section>
 
 
-            <!-- APRENDIZADO -->
+           <!-- APRENDIZADO -->
             <section id="learning" class="page">
                 <div class="page-heading">
                     <div>
                         <h1>Central de aprendizado</h1>
-                        <p>Conhecimento financeiro para o seu dia a dia.</p>
+                        <p>Leia os módulos, responda ao quiz rápido e ganhe XP.</p>
                     </div>
+                    <span id="learningCountPill" class="level-pill"><span>★</span> 0/3 concluídas</span>
                 </div>
 
                 <div class="learn-feature">
                     <div>
                         <span class="eyebrow">FUNDAMENTOS</span>
                         <h2>Base sólida para suas finanças</h2>
-                        <p>Entenda conceitos essenciais antes de tomar decisões maiores.</p>
+                        <p>Clique em uma trilha para estudar o resumo e testar seu conhecimento.</p>
+                    </div>
+                    <div class="learn-progress-box">
+                        <strong id="learningPercentText">0%</strong>
+                        <small>Trilha concluída</small>
                     </div>
                 </div>
 
-                <div class="lesson-grid">
-                    <article class="lesson-card">
-                        <div class="lesson-symbol"><i class="fa-solid fa-wallet"></i></div>
-                        <h3>Educação financeira</h3>
-                        <p>Entenda como administrar seu dinheiro e tomar decisões conscientes.</p>
-                    </article>
+                <div id="lessonsGrid" class="lesson-grid"></div>
 
-                    <article class="lesson-card">
-                        <div class="lesson-symbol"><i class="fa-solid fa-chart-pie"></i></div>
-                        <h3>Orçamento pessoal</h3>
-                        <p>Aprenda a organizar sua renda, controlar gastos e planejar despesas.</p>
-                    </article>
+                <!-- LEITOR DE LIÇÃO E QUIZ -->
+                <div id="lessonModalPanel" class="panel lesson-reader hidden">
+                    <div class="lesson-reader-top">
+                        <div>
+                            <span id="lessonCategoryTag" class="eyebrow">MÓDULO</span>
+                            <h2 id="lessonTitle">Título da lição</h2>
+                        </div>
+                        <button type="button" id="closeLessonBtn" class="btn btn-secondary-outline">Fechar</button>
+                    </div>
 
-                    <article class="lesson-card">
-                        <div class="lesson-symbol"><i class="fa-solid fa-percent"></i></div>
-                        <h3>Juros e porcentagem</h3>
-                        <p>Descubra como os juros influenciam compras, empréstimos e investimentos.</p>
-                    </article>
+                    <p id="lessonBody" class="lesson-body"></p>
+
+                    <div id="lessonQuizBox" class="lesson-quiz">
+                        <h4>Teste rápido</h4>
+                        <p id="quizQuestion"></p>
+                        <div id="quizOptions" class="quiz-options"></div>
+                        <p id="quizFeedback" class="quiz-feedback"></p>
+                    </div>
+
+                    <div class="lesson-reader-footer">
+                        <span id="lessonXpReward" class="xp-tag">+25 XP</span>
+                        <button type="button" id="completeLessonBtn" class="btn btn-primary">Concluir lição</button>
+                    </div>
                 </div>
             </section>
 
