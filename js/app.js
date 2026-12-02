@@ -4,11 +4,20 @@
 
 const STORAGE_KEY = "educafin_users";
 const SESSION_KEY = "educafin_session";
+const A11Y_KEY = "educafin_a11y";
 
 let currentUser = null;
 let activeLessonId = null;
 let quizAnsweredCorrectly = false;
 let activeChallengeId = null;
+
+const CATEGORY_COLORS = {
+    "Alimentação": "#237b62",
+    "Transporte": "#58a48b",
+    "Lazer": "#f2a65a",
+    "Educação": "#3c78d8",
+    "Outros": "#8fa39b"
+};
 
 const LESSONS = [
     {
@@ -189,6 +198,11 @@ function showPage(pageId) {
     if (breadcrumb && pageTitles[pageId]) {
         breadcrumb.textContent = pageTitles[pageId];
     }
+
+    if (pageId === "dashboard" && currentUser) {
+        updateDashboard();
+        renderGoals();
+    }
 }
 
 document.querySelectorAll(".nav-item").forEach(button => {
@@ -301,6 +315,7 @@ document.getElementById("logoutButton").addEventListener("click", () => {
     currentUser = null;
     activeLessonId = null;
     activeChallengeId = null;
+    setHeaderDropdownOpen(false);
 
     appSection.classList.add("hidden");
     authSection.classList.remove("hidden");
@@ -309,8 +324,37 @@ document.getElementById("logoutButton").addEventListener("click", () => {
 });
 
 // ==========================================
-// DASHBOARD & SIMULADOR
+// NÍVEL, DASHBOARD, GRÁFICOS & SIMULADOR
 // ==========================================
+
+function getLevelInfo(xp) {
+    const safeXp = Math.max(0, Number(xp) || 0);
+    if (safeXp < 100) {
+        return {
+            name: "Nível Iniciante",
+            floorName: "Início",
+            nextName: "Organizador",
+            floorXp: 0,
+            nextXp: 100
+        };
+    }
+    if (safeXp < 220) {
+        return {
+            name: "Nível Organizador",
+            floorName: "Organizador",
+            nextName: "Estrategista",
+            floorXp: 100,
+            nextXp: 220
+        };
+    }
+    return {
+        name: "Nível Estrategista",
+        floorName: "Estrategista",
+        nextName: "Meta Máxima",
+        floorXp: 220,
+        nextXp: 350
+    };
+}
 
 function calculateExpenses() {
     return currentUser.expenses.reduce((total, expense) => total + expense.value, 0);
@@ -332,8 +376,16 @@ function updateDashboard() {
     document.getElementById("userName").textContent = currentUser.name;
     document.getElementById("headerUserName").textContent = currentUser.name;
     document.getElementById("balance").textContent = formatCurrency(balance);
+    document.getElementById("dashIncomeLabel").textContent = formatCurrency(currentUser.income);
     document.getElementById("totalExpenses").textContent = formatCurrency(totalExpenses);
     document.getElementById("userXP").innerHTML = `${currentUser.xp} <span>XP</span>`;
+
+    const chDone = (currentUser.completedChallenges || []).length;
+    const lsDone = (currentUser.completedLessons || []).length;
+    const chStatEl = document.getElementById("dashChallengesStat");
+    const lsStatEl = document.getElementById("dashLessonsStat");
+    if (chStatEl) chStatEl.textContent = `${chDone}/${CHALLENGES.length}`;
+    if (lsStatEl) lsStatEl.textContent = `${lsDone}/${LESSONS.length}`;
 
     document.getElementById("incomeSummary").textContent = formatCurrency(currentUser.income);
     document.getElementById("expensesSummary").textContent = formatCurrency(totalExpenses);
@@ -343,13 +395,150 @@ function updateDashboard() {
     document.getElementById("budgetLimitLabel").textContent = formatCurrency(currentUser.income);
 
     updateProgress();
+    renderCategoryDonutChart(totalExpenses);
+    renderCashflowChart(currentUser.income, totalExpenses, balance);
     updateHistory();
 }
 
 function updateProgress() {
-    const progress = Math.min(currentUser.xp, 100);
+    const info = getLevelInfo(currentUser.xp);
+    const span = Math.max(1, info.nextXp - info.floorXp);
+    const progress = Math.min(
+        100,
+        Math.max(0, Math.round(((currentUser.xp - info.floorXp) / span) * 100))
+    );
+
+    const badge = document.getElementById("userLevelBadge");
+    if (badge) badge.innerHTML = `<span>★</span> ${info.name}`;
+
+    const nextLabel = document.getElementById("xpNextLabel");
+    if (nextLabel) nextLabel.textContent = `${currentUser.xp} / ${info.nextXp} XP para ${info.nextName}`;
+
+    const floorEl = document.getElementById("xpCurrentFloor");
+    const targetEl = document.getElementById("xpNextTarget");
+    if (floorEl) floorEl.textContent = info.floorName;
+    if (targetEl) targetEl.textContent = info.nextName;
+
     document.getElementById("progressText").textContent = `${progress}%`;
     document.getElementById("progressFill").style.width = `${progress}%`;
+}
+
+function renderCategoryDonutChart(totalExpenses) {
+    const container = document.getElementById("categoryChartContainer");
+    if (!container) return;
+
+    if (!currentUser.expenses || currentUser.expenses.length === 0 || totalExpenses <= 0) {
+        container.innerHTML = `<p class="empty-state-box">Nenhuma despesa registrada ainda. Vá ao <strong>Simulador</strong> para lançar gastos e ver o gráfico por categoria.</p>`;
+        return;
+    }
+
+    const totalsByCategory = {};
+    currentUser.expenses.forEach(exp => {
+        totalsByCategory[exp.category] = (totalsByCategory[exp.category] || 0) + exp.value;
+    });
+
+    const entries = Object.entries(totalsByCategory).sort((a, b) => b[1] - a[1]);
+
+    const radius = 54;
+    const circumference = 2 * Math.PI * radius;
+    let accumulatedLength = 0;
+
+    const circlesSvg = entries.map(([cat, val]) => {
+        const ratio = val / totalExpenses;
+        const dashLength = ratio * circumference;
+        const color = CATEGORY_COLORS[cat] || "#237b62";
+        const offset = -accumulatedLength;
+        accumulatedLength += dashLength;
+
+        return `
+            <circle
+                cx="75"
+                cy="75"
+                r="${radius}"
+                fill="transparent"
+                stroke="${color}"
+                stroke-width="18"
+                stroke-dasharray="${dashLength} ${circumference}"
+                stroke-dashoffset="${offset}"
+                transform="rotate(-90 75 75)"
+            />
+        `;
+    }).join("");
+
+    const legendHtml = entries.map(([cat, val]) => {
+        const pct = Math.round((val / totalExpenses) * 100);
+        const color = CATEGORY_COLORS[cat] || "#237b62";
+        return `
+            <div class="legend-row">
+                <div class="legend-left">
+                    <span class="legend-dot" style="background:${color};"></span>
+                    <span>${cat}</span>
+                </div>
+                <span class="legend-values">${formatCurrency(val)} (${pct}%)</span>
+            </div>
+        `;
+    }).join("");
+
+    container.innerHTML = `
+        <div class="donut-wrap">
+            <svg width="150" height="150" viewBox="0 0 150 150">
+                <circle cx="75" cy="75" r="${radius}" fill="transparent" stroke="#edf2ef" stroke-width="18" />
+                ${circlesSvg}
+            </svg>
+            <div class="donut-center">
+                <strong>${formatCurrency(totalExpenses)}</strong>
+                <small>TOTAL GASTO</small>
+            </div>
+        </div>
+        <div class="chart-legend">${legendHtml}</div>
+    `;
+}
+
+function renderCashflowChart(income, expenses, balance) {
+    const container = document.getElementById("cashflowChartContainer");
+    if (!container) return;
+
+    const safeIncome = Math.max(0, Number(income) || 0);
+    const safeExpenses = Math.max(0, Number(expenses) || 0);
+    const maxScale = Math.max(safeIncome, safeExpenses, 1);
+
+    const incomePct = Math.round((safeIncome / maxScale) * 100);
+    const expensePct = Math.min(100, Math.round((safeExpenses / maxScale) * 100));
+    const remainingPct = safeIncome > 0
+        ? Math.max(0, Math.min(100, Math.round((Math.max(0, balance) / safeIncome) * 100)))
+        : 0;
+
+    container.innerHTML = `
+        <div>
+            <div class="cashflow-item-top">
+                <strong>Renda mensal</strong>
+                <span>${formatCurrency(safeIncome)}</span>
+            </div>
+            <div class="progress-track large">
+                <span style="width:${incomePct}%; background:#237b62;"></span>
+            </div>
+        </div>
+
+        <div>
+            <div class="cashflow-item-top">
+                <strong>Despesas totais</strong>
+                <span>${formatCurrency(safeExpenses)}</span>
+            </div>
+            <div class="progress-track large">
+                <span style="width:${expensePct}%; background:${balance < 0 ? "#d96b65" : "#f2a65a"};"></span>
+            </div>
+        </div>
+
+        <div>
+            <div class="cashflow-item-top">
+                <strong>Saldo restante</strong>
+                <span>${formatCurrency(balance)} (${remainingPct}% da renda)</span>
+            </div>
+            <div class="progress-track large">
+                <span style="width:${remainingPct}%; background:${balance < 0 ? "#d96b65" : "#8ec46a"};"></span>
+            </div>
+        </div>
+    `;
 }
 
 document.getElementById("saveIncome").addEventListener("click", () => {
@@ -364,6 +553,7 @@ document.getElementById("saveIncome").addEventListener("click", () => {
     updateCurrentUser({ income });
     incomeInput.value = "";
     updateDashboard();
+    renderGoals();
     showToast("Renda atualizada!");
 });
 
@@ -393,6 +583,7 @@ document.getElementById("expenseForm").addEventListener("submit", event => {
 
     event.target.reset();
     updateDashboard();
+    renderGoals();
     showToast("Despesa registrada com sucesso!");
 });
 
@@ -472,12 +663,22 @@ function renderGoals() {
         return;
     }
 
+    const available = Math.max(0, calculateBalance());
+
     currentUser.goals.forEach(goal => {
+        const pct = Math.min(100, Math.round((available / goal.value) * 100));
+
         const card = document.createElement("div");
         card.className = "goal-card";
         card.innerHTML = `
             <h3>${goal.name}</h3>
-            <p>Meta: <strong>${formatCurrency(goal.value)}</strong></p>
+            <div class="goal-progress-meta">
+                <span>Meta: <strong>${formatCurrency(goal.value)}</strong></span>
+                <span>Cobertura pelo saldo: <strong>${pct}%</strong></span>
+            </div>
+            <div class="progress-track">
+                <span style="width:${pct}%;"></span>
+            </div>
         `;
 
         goalsList.appendChild(card);
@@ -1046,10 +1247,116 @@ document.getElementById("profilePhoto").addEventListener("change", event => {
 });
 
 // ==========================================
+// MENU SUPERIOR, ACESSIBILIDADE & MODAL SOBRE
+// ==========================================
+
+function getA11ySettings() {
+    try {
+        return {
+            largeFont: false,
+            highContrast: false,
+            reduceMotion: false,
+            ...(JSON.parse(localStorage.getItem(A11Y_KEY)) || {})
+        };
+    } catch {
+        return { largeFont: false, highContrast: false, reduceMotion: false };
+    }
+}
+
+function applyA11ySettings(settings) {
+    document.body.classList.toggle("a11y-large-font", Boolean(settings.largeFont));
+    document.body.classList.toggle("a11y-high-contrast", Boolean(settings.highContrast));
+    document.body.classList.toggle("a11y-reduce-motion", Boolean(settings.reduceMotion));
+
+    const setBadge = (id, active) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = active ? "On" : "Off";
+        el.classList.toggle("active", Boolean(active));
+    };
+
+    setBadge("largeFontStatus", settings.largeFont);
+    setBadge("contrastStatus", settings.highContrast);
+    setBadge("motionStatus", settings.reduceMotion);
+}
+
+function loadAccessibilitySettings() {
+    applyA11ySettings(getA11ySettings());
+}
+
+function toggleA11yOption(key, toastMsg) {
+    const current = getA11ySettings();
+    const updated = { ...current, [key]: !current[key] };
+    localStorage.setItem(A11Y_KEY, JSON.stringify(updated));
+    applyA11ySettings(updated);
+    showToast(toastMsg);
+}
+
+function setHeaderDropdownOpen(open) {
+    const dropdown = document.getElementById("headerDropdown");
+    const btn = document.getElementById("headerMenuBtn");
+    if (!dropdown || !btn) return;
+    dropdown.classList.toggle("hidden", !open);
+    btn.setAttribute("aria-expanded", String(open));
+}
+
+document.getElementById("headerMenuBtn")?.addEventListener("click", event => {
+    event.stopPropagation();
+    const dropdown = document.getElementById("headerDropdown");
+    const isHidden = dropdown?.classList.contains("hidden");
+    setHeaderDropdownOpen(Boolean(isHidden));
+});
+
+document.addEventListener("click", event => {
+    const wrap = document.querySelector(".header-menu-wrap");
+    if (wrap && !wrap.contains(event.target)) {
+        setHeaderDropdownOpen(false);
+    }
+});
+
+document.getElementById("toggleLargeFontBtn")?.addEventListener("click", () => {
+    toggleA11yOption("largeFont", "Fonte ampliada alternada.");
+});
+
+document.getElementById("toggleContrastBtn")?.addEventListener("click", () => {
+    toggleA11yOption("highContrast", "Alto contraste alternado.");
+});
+
+document.getElementById("toggleMotionBtn")?.addEventListener("click", () => {
+    toggleA11yOption("reduceMotion", "Redução de animações alternada.");
+});
+
+document.getElementById("openAboutModalBtn")?.addEventListener("click", () => {
+    setHeaderDropdownOpen(false);
+    document.getElementById("aboutModalBackdrop")?.classList.remove("hidden");
+});
+
+document.getElementById("closeAboutModalBtn")?.addEventListener("click", () => {
+    document.getElementById("aboutModalBackdrop")?.classList.add("hidden");
+});
+
+document.getElementById("aboutModalBackdrop")?.addEventListener("click", event => {
+    if (event.target.id === "aboutModalBackdrop") {
+        event.currentTarget.classList.add("hidden");
+    }
+});
+
+document.getElementById("goProfileFromMenuBtn")?.addEventListener("click", () => {
+    setHeaderDropdownOpen(false);
+    showPage("profile");
+});
+
+document.getElementById("logoutFromMenuBtn")?.addEventListener("click", () => {
+    setHeaderDropdownOpen(false);
+    document.getElementById("logoutButton")?.click();
+});
+
+// ==========================================
 // INICIALIZAÇÃO
 // ==========================================
 
 function initializeApp() {
+    loadAccessibilitySettings();
     currentUser = getCurrentUser();
 
     if (currentUser) {

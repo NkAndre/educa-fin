@@ -121,7 +121,7 @@
 
                 <button type="button" class="nav-item" data-page="simulator">
                     <i class="fa-solid fa-calculator nav-icon"></i>
-                    <span>Simulador</span>
+                    <span>Despesas</span>
                 </button>
 
                 <button type="button" class="nav-item" data-page="goals">
@@ -171,25 +171,59 @@
                     EducaFin <span>/</span> <strong id="breadcrumbCurrent">Dashboard</strong>
                 </div>
 
-                <div class="top-actions">
+              <div class="top-actions">
                     <div class="user-chip">
                         <div class="avatar avatar-small user-avatar">
                             <i class="fa-solid fa-user"></i>
                         </div>
                         <span id="headerUserName">Estudante</span>
                     </div>
+
+                    <div class="header-menu-wrap">
+                        <button type="button" id="headerMenuBtn" class="header-menu-btn" aria-label="Abrir menu rápido" aria-expanded="false">
+                            <i class="fa-solid fa-bars"></i>
+                        </button>
+
+                        <div id="headerDropdown" class="header-dropdown hidden">
+                            <div class="dropdown-section-title">Acessibilidade</div>
+                            <button type="button" id="toggleLargeFontBtn" class="dropdown-item">
+                                <span><i class="fa-solid fa-text-height"></i> Fonte ampliada</span>
+                                <span id="largeFontStatus" class="dropdown-badge">Off</span>
+                            </button>
+                            <button type="button" id="toggleContrastBtn" class="dropdown-item">
+                                <span><i class="fa-solid fa-circle-half-stroke"></i> Alto contraste</span>
+                                <span id="contrastStatus" class="dropdown-badge">Off</span>
+                            </button>
+                            <button type="button" id="toggleMotionBtn" class="dropdown-item">
+                                <span><i class="fa-solid fa-wand-magic-sparkles"></i> Reduzir animações</span>
+                                <span id="motionStatus" class="dropdown-badge">Off</span>
+                            </button>
+
+                            <div class="dropdown-divider"></div>
+
+                            <button type="button" id="openAboutModalBtn" class="dropdown-item">
+                                <span><i class="fa-solid fa-circle-info"></i> Sobre o EducaFin</span>
+                            </button>
+                            <button type="button" id="goProfileFromMenuBtn" class="dropdown-item">
+                                <span><i class="fa-solid fa-user-gear"></i> Meu perfil</span>
+                            </button>
+                            <button type="button" id="logoutFromMenuBtn" class="dropdown-item danger">
+                                <span><i class="fa-solid fa-right-from-bracket"></i> Sair</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
 
-            <!-- DASHBOARD -->
+         <!-- DASHBOARD -->
             <section id="dashboard" class="page active">
                 <div class="page-heading">
                     <div>
                         <h1>Olá, <span id="userName">Estudante</span>! <i class="fa-solid fa-hand wave"></i></h1>
-                        <p>Acompanhe sua evolução financeira e seu progresso.</p>
+                        <p>Acompanhe sua evolução financeira, gastos e progresso.</p>
                     </div>
-                    <span class="level-pill"><span>★</span> Nível Iniciante</span>
+                    <span id="userLevelBadge" class="level-pill"><span>★</span> Nível Iniciante</span>
                 </div>
 
                 <div class="overview-grid">
@@ -199,14 +233,14 @@
                             <span class="fake-tag">SIMULADO</span>
                         </div>
                         <div id="balance" class="balance-value">R$ 1.000,00</div>
-                        <div class="balance-sub">Baseado na renda e despesas simuladas</div>
+                        <div class="balance-sub">Renda de <strong id="dashIncomeLabel">R$ 1.000,00</strong> menos despesas simuladas</div>
                         <div class="balance-bottom">
                             <div>
                                 <span>Despesas totais</span>
                                 <strong id="totalExpenses">R$ 0,00</strong>
                             </div>
                             <div>
-                                <span>Progresso</span>
+                                <span>Progresso do nível</span>
                                 <strong id="progressText">0%</strong>
                             </div>
                         </div>
@@ -216,7 +250,7 @@
                         <div class="panel-heading">
                             <div>
                                 <h3>Pontos conquistados</h3>
-                                <p>Ganhe XP concluindo desafios</p>
+                                <p id="xpNextLabel">0 / 100 XP para o próximo nível</p>
                             </div>
                         </div>
                         <div id="userXP" class="xp-number">0 <span>XP</span></div>
@@ -224,12 +258,56 @@
                             <span id="progressFill" style="width: 0%;"></span>
                         </div>
                         <div class="progress-label">
-                            <span>Início</span>
-                            <span>Próximo nível</span>
+                            <span id="xpCurrentFloor">Início</span>
+                            <span id="xpNextTarget">Organizador</span>
+                        </div>
+
+                        <div class="dash-mini-stats">
+                            <div class="mini-stat-box">
+                                <strong id="dashChallengesStat">0/3</strong>
+                                <small>Desafios</small>
+                            </div>
+                            <div class="mini-stat-box">
+                                <strong id="dashLessonsStat">0/3</strong>
+                                <small>Lições</small>
+                            </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- GRÁFICOS DO DASHBOARD -->
+                <div class="section-heading">
+                    <div>
+                        <h2>Análise visual</h2>
+                        <p>Distribuição dos gastos por categoria e comparativo do orçamento</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Gastos por categoria</h3>
+                                <p>Onde seu dinheiro simulado está sendo usado</p>
+                            </div>
+                        </div>
+
+                        <div id="categoryChartContainer" class="chart-layout"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Renda vs. despesas</h3>
+                                <p>Comparativo visual do seu mês simulado</p>
+                            </div>
+                        </div>
+
+                        <div id="cashflowChartContainer" class="cashflow-bars"></div>
+                    </div>
+                </div>
+
+                <!-- METAS E HISTÓRICO -->
                 <div class="section-heading">
                     <div>
                         <h2>Metas e movimentações</h2>
@@ -269,12 +347,11 @@
                 </div>
             </section>
 
-
             <!-- SIMULADOR -->
             <section id="simulator" class="page">
                 <div class="page-heading">
                     <div>
-                        <h1>Simulador financeiro</h1>
+                        <h1>Gastos financeiros</h1>
                         <p>Organize seu dinheiro usando uma renda fictícia.</p>
                     </div>
                 </div>
@@ -569,6 +646,31 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- MODAL SOBRE -->
+    <div id="aboutModalBackdrop" class="modal-backdrop hidden">
+        <div class="panel about-modal">
+            <div class="lesson-reader-top">
+                <div>
+                    <span class="eyebrow">SOBRE O PROJETO</span>
+                    <h2>EducaFin</h2>
+                </div>
+                <button type="button" id="closeAboutModalBtn" class="btn btn-secondary-outline">Fechar</button>
+            </div>
+            <p class="about-modal-text">
+                O <strong>EducaFin</strong> é uma plataforma educativa para praticar organização financeira,
+                orçamento mensal, metas e decisões conscientes usando uma renda simulada sem risco real.
+            </p>
+            <div class="about-info-list">
+                <div><strong>Simulador &amp; Dashboard:</strong> teste renda, despesas por categoria e cobertura de metas.</div>
+                <div><strong>Desafios &amp; Aprendizado:</strong> ganhe XP completando cenários práticos e quizzes.</div>
+                <div><strong>Armazenamento:</strong> seus dados ficam salvos localmente no navegador (`localStorage`).</div>
+            </div>
+            <div class="about-modal-footer">
+                <small>EducaFin • Versão 1.0</small>
+            </div>
+        </div>
     </div>
 
     <div id="toast" class="toast"></div>
