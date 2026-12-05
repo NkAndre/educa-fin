@@ -59,3 +59,14 @@ Um dos diferenciais do EducaFin é o Conselheiro EducaFin, um assistente virtual
 Ele permite que os usuários interajam por meio de conversas, recebam orientações sobre educação financeira e explorem maneiras de organizar melhor suas finanças.
 
 A integração conecta o frontend JavaScript a um backend desenvolvido em Python com FastAPI.
+
+---
+
+
+## 🛠️ Tecnologias e Linguagen
+
+<p align="left">
+  <a href="https://skillicons.dev">
+    <img src="https://skillicons.dev/icons?i=html,css,javascript,python,git,gemini" />
+  </a>
+</p>
