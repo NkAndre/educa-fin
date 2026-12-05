@@ -8,10 +8,16 @@ Educação financeira que transforma conhecimento em decisões para o futuro.
   <img src="https://img.shields.io/badge/IA-Gemini-8B5CF6?style=for-the-badge" />
 </p>
 
+
 <p align="center">
   Uma plataforma web interativa que aproxima os jovens da educação financeira por meio de tecnologia, inteligência artificial e aprendizagem prática.
 </p>
 
-## 🚀 Acesse o projeto
+---
+🌐 Conheça o projeto
 
-[Conheça o EducaFin](https://nkandre.github.io/educa-fin/)
+<p align="center">
+  <a href="https://nkandre.github.io/educa-fin/">
+    <img src="https://img.shields.io/badge/🚀%20ACESSAR%20EDUCAFIN-237B62?style=for-the-badge" />
+  </a>
+</p>
