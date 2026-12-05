@@ -67,6 +67,6 @@ A integração conecta o frontend JavaScript a um backend desenvolvido em Python
 
 <p align="left">
   <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=html,css,javascript,python,git,gemini" />
+    <img src="https://skillicons.dev/icons?i=html,css,javascript,python,git,vscode" />
   </a>
 </p>
