@@ -18,7 +18,7 @@ Educação financeira que transforma conhecimento em decisões para o futuro.
 ## 🖥️ Conheça a plataforma
 
 ### 📊 Dashboard
-<img src="URL_DASHBOARD" width="100%" />
+<img src="https://github.com/user-attachments/assets/2a4693bf-e093-4acf-9e6d-00598b781178" width="100%" />
 
 ### 💸 Controle de despesas
 <img src="URL_DESPESAS" width="100%" />
