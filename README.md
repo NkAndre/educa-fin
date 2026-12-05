@@ -21,3 +21,12 @@ Educação financeira que transforma conhecimento em decisões para o futuro.
     <img src="https://img.shields.io/badge/🚀%20ACESSAR%20EDUCAFIN-237B62?style=for-the-badge" />
   </a>
 </p>
+---
+
+💡 Sobre o projeto
+
+O EducaFin nasceu com o propósito de tornar a educação financeira mais acessível, dinâmica e interessante para os jovens.
+
+Muitas pessoas chegam à vida adulta sem conhecimentos básicos sobre como organizar o próprio dinheiro, controlar despesas e estabelecer metas financeiras.
+
+Pensando nisso, desenvolvemos uma plataforma que transforma conceitos financeiros em experiências interativas, incentivando o aprendizado e a construção de hábitos mais conscientes.
