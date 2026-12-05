@@ -63,10 +63,24 @@ A integração conecta o frontend JavaScript a um backend desenvolvido em Python
 ---
 
 
-## 🛠️ Tecnologias e Linguagen
+## 🛠️ Tecnologias e Linguagem
 
 <p align="left">
   <a href="https://skillicons.dev">
     <img src="https://skillicons.dev/icons?i=html,css,javascript,python,git,vscode" />
   </a>
 </p>
+
+---
+
+## 🎯 Nosso objetivo
+
+Contribuir para a formação de uma geração mais consciente financeiramente, utilizando a tecnologia como ferramenta de transformação social.
+
+Acreditamos que aprender a cuidar do dinheiro não deve ser complicado. Deve ser acessível, prático e fazer parte da formação de todo jovem.
+
+## 👨‍💻 Desenvolvimento
+
+Projeto desenvolvido no contexto do Ideathon 2026, uma iniciativa de inovação e tecnologia promovida pela FIAP e Start by Alura.
+
+Desenvolvido por **andré**
