@@ -14,7 +14,7 @@ Educação financeira que transforma conhecimento em decisões para o futuro.
 </p>
 
 ---
-🌐 Conheça o projeto
+## 🌐 Conheça o projeto
 
 <p align="center">
   <a href="https://nkandre.github.io/educa-fin/">
@@ -24,7 +24,7 @@ Educação financeira que transforma conhecimento em decisões para o futuro.
 
 ---
 
-💡 Sobre o projeto
+## 💡 Sobre o projeto
 
 O EducaFin nasceu com o propósito de tornar a educação financeira mais acessível, dinâmica e interessante para os jovens.
 
@@ -34,7 +34,7 @@ Pensando nisso, desenvolvemos uma plataforma que transforma conceitos financeiro
 
 ---
 
-✨ Funcionalidades
+## ✨ Funcionalidades
 
 📊 Meu orçamento: organização e acompanhamento das finanças pessoais.
 
@@ -51,3 +51,11 @@ Pensando nisso, desenvolvemos uma plataforma que transforma conceitos financeiro
 ♿ Acessibilidade: recursos voltados para tornar a experiência mais inclusiva.
 
 ---
+
+## 🤖 Inteligência Artificial
+
+Um dos diferenciais do EducaFin é o Conselheiro EducaFin, um assistente virtual integrado à inteligência artificial Gemini.
+
+Ele permite que os usuários interajam por meio de conversas, recebam orientações sobre educação financeira e explorem maneiras de organizar melhor suas finanças.
+
+A integração conecta o frontend JavaScript a um backend desenvolvido em Python com FastAPI.
