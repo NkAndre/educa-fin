@@ -84,3 +84,7 @@ Acreditamos que aprender a cuidar do dinheiro não deve ser complicado. Deve ser
 Projeto desenvolvido no contexto do Ideathon 2026, uma iniciativa de inovação e tecnologia promovida pela FIAP e Start by Alura.
 
 Desenvolvido por **andré**
+
+<p align="center">
+  💚 <strong>EducaFin — Seu futuro financeiro começa com conhecimento.</strong>
+</p>
