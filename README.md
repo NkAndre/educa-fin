@@ -75,6 +75,18 @@ A integração conecta o frontend JavaScript a um backend desenvolvido em Python
 
 ---
 
+## 🏗️ Arquitetura
+
+O EducaFin utiliza uma arquitetura que integra:
+
+- **Frontend:** HTML, CSS e JavaScript.
+- **Backend:** Python com FastAPI.
+- **Inteligência Artificial:** integração com Gemini AI.
+
+Essa estrutura permite conectar a interface da plataforma aos serviços de inteligência artificial.
+
+---
+
 
 ## 🛠️ Tecnologias e Linguagem
 
