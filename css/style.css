@@ -1554,3 +1554,143 @@ body.a11y-reduce-motion *::after {
   animation: none !important;
   transition: none !important;
 }
+
+/* CONSELHEIRO FINANCEIRO LOCAL */
+
+.advisor-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 80;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--white);
+  padding: 12px 18px;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 24px rgba(21, 86, 66, .28);
+  transition: .2s;
+}
+
+.advisor-fab:hover {
+  background: var(--green-dark);
+  transform: translateY(-2px);
+}
+
+.advisor-drawer {
+  position: fixed;
+  right: 24px;
+  bottom: 78px;
+  width: min(370px, calc(100vw - 32px));
+  max-height: 520px;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  box-shadow: 0 18px 40px rgba(23, 51, 46, .18);
+}
+
+.advisor-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.advisor-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.advisor-close-btn {
+  padding: 7px 11px;
+  font-size: 11px;
+}
+
+.advisor-quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.advisor-chip {
+  border: 1px solid #d5e4dc;
+  background: #f4f9f6;
+  color: var(--green-dark);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: .15s;
+}
+
+.advisor-chip:hover {
+  background: var(--mint);
+}
+
+.advisor-messages {
+  flex: 1;
+  min-height: 190px;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 2px;
+}
+
+.advisor-msg {
+  max-width: 88%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.advisor-msg.bot {
+  align-self: flex-start;
+  background: #f3f7f5;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.advisor-msg.user {
+  align-self: flex-end;
+  background: var(--green);
+  color: var(--white);
+  font-weight: 500;
+}
+
+.advisor-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.advisor-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #e1e8e3;
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--ink);
+  outline: none;
+}
+
+.advisor-form input:focus {
+  border-color: var(--green);
+}
+
+.advisor-send-btn {
+  padding: 10px 14px;
+}

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -171,7 +172,7 @@
                     EducaFin <span>/</span> <strong id="breadcrumbCurrent">Dashboard</strong>
                 </div>
 
-              <div class="top-actions">
+                <div class="top-actions">
                     <div class="user-chip">
                         <div class="avatar avatar-small user-avatar">
                             <i class="fa-solid fa-user"></i>
@@ -180,7 +181,8 @@
                     </div>
 
                     <div class="header-menu-wrap">
-                        <button type="button" id="headerMenuBtn" class="header-menu-btn" aria-label="Abrir menu rápido" aria-expanded="false">
+                        <button type="button" id="headerMenuBtn" class="header-menu-btn" aria-label="Abrir menu rápido"
+                            aria-expanded="false">
                             <i class="fa-solid fa-bars"></i>
                         </button>
 
@@ -216,15 +218,19 @@
             </header>
 
 
-         <!-- DASHBOARD -->
+            <!-- DASHBOARD -->
             <section id="dashboard" class="page active">
                 <div class="page-heading">
+
+
                     <div>
                         <h1>Olá, <span id="userName">Estudante</span>! <i class="fa-solid fa-hand wave"></i></h1>
                         <p>Acompanhe sua evolução financeira, gastos e progresso.</p>
                     </div>
                     <span id="userLevelBadge" class="level-pill"><span>★</span> Nível Iniciante</span>
                 </div>
+
+
 
                 <div class="overview-grid">
                     <div class="balance-card">
@@ -233,7 +239,8 @@
                             <span class="fake-tag">SIMULADO</span>
                         </div>
                         <div id="balance" class="balance-value">R$ 1.000,00</div>
-                        <div class="balance-sub">Renda de <strong id="dashIncomeLabel">R$ 1.000,00</strong> menos despesas simuladas</div>
+                        <div class="balance-sub">Renda de <strong id="dashIncomeLabel">R$ 1.000,00</strong> menos
+                            despesas simuladas</div>
                         <div class="balance-bottom">
                             <div>
                                 <span>Despesas totais</span>
@@ -354,6 +361,9 @@
                         <h1>Gastos financeiros</h1>
                         <p>Organize seu dinheiro usando uma renda fictícia.</p>
                     </div>
+                    <button type="button" id="exportPdfBtn" class="btn btn-secondary-outline">
+                        <i class="fa-solid fa-file-pdf"></i> Baixar extrato em PDF
+                    </button>
                 </div>
 
                 <div class="budget-summary">
@@ -407,7 +417,8 @@
 
                                 <div>
                                     <label for="expenseValue">Valor (R$)</label>
-                                    <input type="number" id="expenseValue" placeholder="Ex: 50" min="0.01" step="0.01" required>
+                                    <input type="number" id="expenseValue" placeholder="Ex: 50" min="0.01" step="0.01"
+                                        required>
                                 </div>
                             </div>
 
@@ -462,7 +473,8 @@
                             </div>
                             <div>
                                 <label for="goalValue">Valor necessário (R$)</label>
-                                <input type="number" id="goalValue" placeholder="Ex: 2500" min="0.01" step="0.01" required>
+                                <input type="number" id="goalValue" placeholder="Ex: 2500" min="0.01" step="0.01"
+                                    required>
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary">Criar objetivo</button>
@@ -515,14 +527,16 @@
                     <div class="lesson-reader-footer">
                         <span id="challengeXpBadge" class="xp-tag">+50 XP</span>
                         <div class="challenge-actions-row">
-                            <button type="button" id="resetChallengeBtn" class="btn btn-secondary-outline hidden">Refazer desafio</button>
-                            <button type="button" id="completeChallengeBtn" class="btn btn-primary">Concluir desafio</button>
+                            <button type="button" id="resetChallengeBtn"
+                                class="btn btn-secondary-outline hidden">Refazer desafio</button>
+                            <button type="button" id="completeChallengeBtn" class="btn btn-primary">Concluir
+                                desafio</button>
                         </div>
                     </div>
                 </div>
             </section>
 
-           <!-- APRENDIZADO -->
+            <!-- APRENDIZADO -->
             <section id="learning" class="page">
                 <div class="page-heading">
                     <div>
@@ -573,7 +587,7 @@
             </section>
 
 
-           <!-- PERFIL -->
+            <!-- PERFIL -->
             <section id="profile" class="page">
                 <div class="page-heading">
                     <div>
@@ -624,18 +638,21 @@
                                         <option value="Organizar gastos mensais">Organizar gastos mensais</option>
                                         <option value="Criar reserva de emergência">Criar reserva de emergência</option>
                                         <option value="Juntar dinheiro para meta">Juntar dinheiro para meta</option>
-                                        <option value="Aprender juros e investimentos">Aprender juros e investimentos</option>
+                                        <option value="Aprender juros e investimentos">Aprender juros e investimentos
+                                        </option>
                                     </select>
                                 </div>
                             </div>
 
                             <label for="profileBio">Bio</label>
-                            <textarea id="profileBio" rows="3" maxlength="220" placeholder="Escreva um resumo sobre você e suas metas financeiras..."></textarea>
+                            <textarea id="profileBio" rows="3" maxlength="220"
+                                placeholder="Escreva um resumo sobre você e suas metas financeiras..."></textarea>
 
                             <label for="profilePasswordDisplay">Senha da conta</label>
                             <div class="password-field-row">
                                 <input type="password" id="profilePasswordDisplay" readonly>
-                                <button type="button" id="togglePasswordBtn" class="btn btn-secondary-outline" aria-label="Mostrar ou ocultar senha">
+                                <button type="button" id="togglePasswordBtn" class="btn btn-secondary-outline"
+                                    aria-label="Mostrar ou ocultar senha">
                                     <i id="togglePasswordIcon" class="fa-solid fa-eye"></i>
                                 </button>
                             </div>
@@ -663,9 +680,12 @@
                 orçamento mensal, metas e decisões conscientes usando uma renda simulada sem risco real.
             </p>
             <div class="about-info-list">
-                <div><strong>Simulador &amp; Dashboard:</strong> teste renda, despesas por categoria e cobertura de metas.</div>
-                <div><strong>Desafios &amp; Aprendizado:</strong> ganhe XP completando cenários práticos e quizzes.</div>
-                <div><strong>Armazenamento:</strong> seus dados ficam salvos localmente no navegador (`localStorage`).</div>
+                <div><strong>Simulador &amp; Dashboard:</strong> teste renda, despesas por categoria e cobertura de
+                    metas.</div>
+                <div><strong>Desafios &amp; Aprendizado:</strong> ganhe XP completando cenários práticos e quizzes.
+                </div>
+                <div><strong>Armazenamento:</strong> seus dados ficam salvos localmente no navegador (`localStorage`).
+                </div>
             </div>
             <div class="about-modal-footer">
                 <small>EducaFin • Versão 1.0</small>
@@ -673,8 +693,45 @@
         </div>
     </div>
 
-    <div id="toast" class="toast"></div>
+    <!-- CONSELHEIRO FINANCEIRO LOCAL -->
+    <button type="button" id="advisorFabBtn" class="advisor-fab hidden" aria-label="Abrir conselheiro financeiro">
+        <i class="fa-solid fa-robot"></i>
+        <span>Conselheiro</span>
+    </button>
 
+    <aside id="advisorDrawer" class="panel advisor-drawer hidden" aria-label="Conselheiro financeiro">
+        <div class="advisor-header">
+            <div>
+                <span class="eyebrow">TUTOR IA - GEMINI</span>
+                <h3>Conselheiro EducaFin</h3>
+            </div>
+            <button type="button" id="closeAdvisorBtn"
+                class="btn btn-secondary-outline advisor-close-btn">Fechar</button>
+        </div>
+
+        <div class="advisor-quick-prompts">
+            <button type="button" class="advisor-chip" data-prompt="Como está meu orçamento hoje?">Meu
+                orçamento</button>
+            <button type="button" class="advisor-chip" data-prompt="Onde estou gastando mais?">Maiores gastos</button>
+            <button type="button" class="advisor-chip" data-prompt="Como estão minhas metas?">Minhas metas</button>
+            <button type="button" class="advisor-chip" data-prompt="Como ganhar mais XP?">Ganhar XP</button>
+        </div>
+
+        <div id="advisorMessages" class="advisor-messages"></div>
+
+        <form id="advisorForm" class="advisor-form">
+            <input type="text" id="advisorInput" placeholder="Ex: Posso gastar R$ 150 ou como economizar?"
+                autocomplete="off">
+            <button type="submit" class="btn btn-primary advisor-send-btn" aria-label="Enviar mensagem">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+    </aside>
+
+    <div id="toast" class="toast"></div>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/pdf.js"></script>
 </body>
+
 </html>

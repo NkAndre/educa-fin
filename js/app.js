@@ -10,6 +10,7 @@ let currentUser = null;
 let activeLessonId = null;
 let quizAnsweredCorrectly = false;
 let activeChallengeId = null;
+let advisorInitialized = false;
 
 const CATEGORY_COLORS = {
     "Alimentação": "#237b62",
@@ -99,7 +100,7 @@ const CHALLENGES = [
 
 const pageTitles = {
     dashboard: "Dashboard",
-    simulator: "Simulador",
+    simulator: "Despesas",
     goals: "Objetivos",
     challenges: "Desafios",
     learning: "Aprendizado",
@@ -301,6 +302,7 @@ loginForm.addEventListener("submit", event => {
 function enterApplication() {
     authSection.classList.add("hidden");
     appSection.classList.remove("hidden");
+    setAdvisorVisibility(true);
 
     updateDashboard();
     updateProfile();
@@ -315,7 +317,13 @@ document.getElementById("logoutButton").addEventListener("click", () => {
     currentUser = null;
     activeLessonId = null;
     activeChallengeId = null;
+    advisorInitialized = false;
     setHeaderDropdownOpen(false);
+    setAdvisorDrawerOpen(false);
+    setAdvisorVisibility(false);
+
+    const advisorMsgs = document.getElementById("advisorMessages");
+    if (advisorMsgs) advisorMsgs.replaceChildren();
 
     appSection.classList.add("hidden");
     authSection.classList.remove("hidden");
@@ -1351,6 +1359,332 @@ document.getElementById("logoutFromMenuBtn")?.addEventListener("click", () => {
     document.getElementById("logoutButton")?.click();
 });
 
+
+// ==========================================
+// CONSELHEIRO FINANCEIRO EDUCAFIN - GEMINI AI
+// ==========================================
+
+const API_URL = "http://127.0.0.1:8000";
+
+let advisorLoading = false;
+
+
+// ==========================================
+// VISIBILIDADE DO CONSELHEIRO
+// ==========================================
+
+function setAdvisorVisibility(visible) {
+    const fab = document.getElementById("advisorFabBtn");
+
+    if (!fab) return;
+
+    fab.classList.toggle("hidden", !visible);
+}
+
+
+// ==========================================
+// ABRIR E FECHAR CHAT
+// ==========================================
+
+function setAdvisorDrawerOpen(open) {
+    const drawer = document.getElementById("advisorDrawer");
+
+    if (!drawer) return;
+
+    drawer.classList.toggle("hidden", !open);
+
+    if (open) {
+        renderAdvisorGreeting();
+
+        document.getElementById("advisorInput")?.focus();
+    }
+}
+
+
+// ==========================================
+// ADICIONAR MENSAGENS
+// ==========================================
+
+function appendAdvisorMessage(sender, text) {
+
+    const container = document.getElementById("advisorMessages");
+
+    if (!container) return null;
+
+    const bubble = document.createElement("div");
+
+    bubble.className = `advisor-msg ${sender}`;
+
+    bubble.textContent = text;
+
+    container.appendChild(bubble);
+
+    container.scrollTop = container.scrollHeight;
+
+    return bubble;
+}
+
+
+// ==========================================
+// MENSAGEM INICIAL
+// ==========================================
+
+function renderAdvisorGreeting() {
+
+    if (!currentUser || advisorInitialized) return;
+
+    advisorInitialized = true;
+
+    appendAdvisorMessage(
+        "bot",
+        `Olá, ${currentUser.name}! Sou o Conselheiro EducaFin, conectado à inteligência artificial Gemini.
+
+Posso ajudar você a organizar seu dinheiro, analisar despesas, planejar objetivos e aprender educação financeira.
+
+Como posso ajudar hoje?`
+    );
+}
+
+// ==========================================
+// CONTEXTO FINANCEIRO PARA A IA
+// ==========================================
+
+function getAdvisorFinancialContext() {
+    if (!currentUser) return {};
+
+    const expenses = Array.isArray(currentUser.expenses)
+        ? currentUser.expenses
+        : [];
+
+    const goals = Array.isArray(currentUser.goals)
+        ? currentUser.goals
+        : [];
+
+    const income = Number(currentUser.income) || 0;
+
+    const totalExpenses = expenses.reduce(
+        (total, expense) => total + (Number(expense.value) || 0),
+        0
+    );
+
+    const balance = income - totalExpenses;
+
+    // Agrupar despesas por categoria
+    const categoryTotals = {};
+
+    expenses.forEach(expense => {
+        const category = expense.category || "Outros";
+
+        categoryTotals[category] =
+            (categoryTotals[category] || 0) +
+            (Number(expense.value) || 0);
+    });
+
+    // Dados utilizados no gráfico de categorias
+    const expensesByCategory = Object.entries(categoryTotals).map(
+        ([category, value]) => ({
+            categoria: category,
+            valor: value,
+            percentual: totalExpenses > 0
+                ? Number(((value / totalExpenses) * 100).toFixed(1))
+                : 0
+        })
+    );
+
+    return {
+        renda_mensal: income,
+        total_despesas: totalExpenses,
+        saldo_disponivel: balance,
+
+        percentual_da_renda_utilizado: income > 0
+            ? Number(((totalExpenses / income) * 100).toFixed(1))
+            : 0,
+
+        quantidade_despesas: expenses.length,
+
+        despesas: expenses.map(expense => ({
+            descricao: expense.description,
+            categoria: expense.category,
+            valor: Number(expense.value),
+            data: expense.date
+        })),
+
+        gastos_por_categoria: expensesByCategory,
+
+        objetivos: goals.map(goal => ({
+            nome: goal.name,
+            valor: Number(goal.value)
+        })),
+
+        dados_grafico_fluxo: {
+            renda: income,
+            despesas: totalExpenses,
+            saldo: balance
+        }
+    };
+}
+
+
+// ==========================================
+// ENVIAR MENSAGEM PARA O GEMINI
+// ==========================================
+
+async function sendAdvisorMessage(message) {
+
+    if (!currentUser || advisorLoading) return;
+
+    const mensagem = message.trim();
+
+    if (!mensagem) return;
+
+    // Exibir mensagem do estudante
+    appendAdvisorMessage("user", mensagem);
+
+    advisorLoading = true;
+
+    // Indicador de carregamento
+    const loadingBubble = appendAdvisorMessage(
+        "bot",
+        "Conselheiro EducaFin está pensando..."
+    );
+
+    try {
+
+        const response = await fetch(`${API_URL}/conselheiro`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                mensagem: mensagem,
+
+                nome: currentUser.name,
+
+                contexto_financeiro: getAdvisorFinancialContext()
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail || "Não foi possível consultar o Gemini."
+            );
+
+        }
+
+        if (!data.resposta) {
+
+            throw new Error("O Gemini retornou uma resposta vazia.");
+
+        }
+
+        // Remover indicador de carregamento
+        loadingBubble?.remove();
+
+        // Exibir resposta real da IA
+        appendAdvisorMessage(
+            "bot",
+            data.resposta
+        );
+
+    } catch (error) {
+
+        console.error("Erro no Conselheiro EducaFin:", error);
+
+        loadingBubble?.remove();
+
+        appendAdvisorMessage(
+            "bot",
+            "Não consegui conversar com o Gemini neste momento. Verifique se o backend está funcionando e tente novamente."
+        );
+
+    } finally {
+
+        advisorLoading = false;
+
+    }
+
+}
+
+
+// ==========================================
+// BOTÃO FLUTUANTE
+// ==========================================
+
+document.getElementById("advisorFabBtn")?.addEventListener("click", () => {
+
+    const drawer = document.getElementById("advisorDrawer");
+
+    const isHidden = drawer?.classList.contains("hidden");
+
+    setAdvisorDrawerOpen(Boolean(isHidden));
+
+});
+
+
+// ==========================================
+// FECHAR CHAT
+// ==========================================
+
+document.getElementById("closeAdvisorBtn")?.addEventListener("click", () => {
+
+    setAdvisorDrawerOpen(false);
+
+});
+
+
+// ==========================================
+// SUGESTÕES DE PERGUNTAS
+// ==========================================
+
+document.querySelectorAll(".advisor-chip").forEach(chip => {
+
+    chip.addEventListener("click", async () => {
+
+        const promptText = chip.dataset.prompt;
+
+        if (!promptText || advisorLoading) return;
+
+        setAdvisorDrawerOpen(true);
+
+        await sendAdvisorMessage(promptText);
+
+    });
+
+});
+
+
+// ==========================================
+// FORMULÁRIO DO CHAT
+// ==========================================
+
+document.getElementById("advisorForm")?.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const input = document.getElementById("advisorInput");
+
+    if (!input || advisorLoading) return;
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    input.value = "";
+
+    await sendAdvisorMessage(message);
+
+});
+
+
 // ==========================================
 // INICIALIZAÇÃO
 // ==========================================
@@ -1362,6 +1696,7 @@ function initializeApp() {
     if (currentUser) {
         enterApplication();
     } else {
+        setAdvisorVisibility(false);
         authSection.classList.remove("hidden");
         appSection.classList.add("hidden");
         switchAuthTab("login");
