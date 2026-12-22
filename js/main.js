@@ -10,7 +10,11 @@ import { initProfile } from "./profile.js";
 import { initAccessibility, loadAccessibilitySettings } from "./accessibility.js";
 import { initAdvisor } from "./advisor.js";
 
+
+
 function initializeApp() {
+    console.log("main.js carregou");
+
     initNavigation();
     initAuth();
     initDashboard();
