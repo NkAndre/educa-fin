@@ -1,6 +1,8 @@
 // ==========================================
-// EDUCAFIN - JAVASCRIPT COMPLETO
+// este nao é mais o arquivo principal
 // ==========================================
+
+/** 
 
 const STORAGE_KEY = "educafin_users";
 const SESSION_KEY = "educafin_session";
@@ -1631,4 +1633,4 @@ function initializeApp() {
     }
 }
 
-initializeApp();
+initializeApp();*/
