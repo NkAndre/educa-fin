@@ -9,6 +9,7 @@ import { initLessons } from "./lessons.js";
 import { initProfile } from "./profile.js";
 import { initAccessibility, loadAccessibilitySettings } from "./accessibility.js";
 import { initAdvisor } from "./advisor.js";
+import { initAuthCarousel } from "./authCarousel.js";
 
 
 
@@ -24,6 +25,7 @@ function initializeApp() {
     initProfile();
     initAccessibility();
     initAdvisor();
+    initAuthCarousel();
 
     loadAccessibilitySettings();
     state.currentUser = getCurrentUser();

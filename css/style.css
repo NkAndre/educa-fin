@@ -1694,3 +1694,83 @@ body.a11y-reduce-motion *::after {
 .advisor-send-btn {
   padding: 10px 14px;
 }
+
+/* ===== Carrosse l do painel de login ===== */
+.auth-art {
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-art-image {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #173f37;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+}
+
+.auth-art-image.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+
+.auth-art-image .auth-art-bg {
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    width: calc(100% + 100px);
+    height: calc(100% + 40px);
+    object-fit: cover;
+    filter: blur(24px) brightness(0.8);
+}
+
+/* Banner inteiro, sem cortes */
+.auth-art-image .auth-art-main {
+    position: relative;
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.auth-art-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    z-index: 30;
+    display: flex;
+    gap: 10px;
+    transform: translateX(-50%);
+}
+
+.auth-art-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    transition: width 0.3s ease, background 0.3s ease;
+}
+
+.auth-art-dot.active {
+    width: 28px;
+    background: #8ec46a;
+}
+
+.a11y-reduce-motion .auth-art-image,
+.a11y-reduce-motion .auth-art-dot {
+    transition: none;
+}
+
+@media (max-width: 900px) {
+    .auth-art-dots { bottom: 12px; }
+}
